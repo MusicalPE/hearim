@@ -286,7 +286,7 @@ try:
         info['form']=pg.inner_text('#jc')
         pg.locator('.opt').nth(a1).click(); pg.click('#js'); pg.wait_for_timeout(600); info['done1']=pg.inner_text('#jc'); info['jr']=pg.locator('#jr').count()
         if a2 is not None:
-            pg.click('#jnx'); pg.wait_for_timeout(800); pg.locator('.opt').nth(a2).click(); pg.click('#js'); pg.wait_for_timeout(700); info['done2']=pg.inner_text('#jc')
+            pg.locator('.opt').nth(a2).click(); pg.click('#js'); pg.wait_for_timeout(700); info['done2']=pg.inner_text('#jc')
         return pg, info
     s1,i1=student(3,0,2); s2,i2=student(1,1,2); s3,i3=student(5,0,None)
     r401=0
@@ -294,7 +294,7 @@ try:
     except Exception as e: r401=getattr(e,'code',0)
     seats=dbget('seats/%s'%Q1); skeys=getc('skeys/'+Q1,'teacher1')
     check('번호 고르기: 번호 5개 · 먼저 고른 번호는 다른 친구가 못 고름 · 화면에 내 번호', i1['seats']==5 and i1['dis']==0 and i2['dis']==1 and i3['dis']==2 and '3번으로 들어왔어요' in i1['form'] and '3번으로 들어왔어요' in i1['done1'] and '질문 1 / 2' in i1['form'] and r401==401 and sorted(seats.keys() if isinstance(seats,dict) else [])==['1','3','5'], '%s %s'%(i2,seats))
-    check('번호 열쇠는 만든 사람만 읽음 · 풀 때는 결과가 안 보이고 다음 질문으로 · 다 풀면 기다리라는 안내', getc('skeys/'+Q1)==401 and getc('skeys/'+Q1,'teacher2')==401 and len(skeys)==3 and i1['jr']==0 and '다음 질문' in i1['done1'] and '다 풀었어요' in i1['done2'] and '맞았어요' not in i1['done2'] and len(dbget('polls/%s/votes'%Q1))==3 and len(dbget('polls/%s/votes'%Q2))==2)
+    check('번호 열쇠는 만든 사람만 읽음 · 풀 때는 결과가 안 보이고 다음 질문으로 · 다 풀면 기다리라는 안내', getc('skeys/'+Q1)==401 and getc('skeys/'+Q1,'teacher2')==401 and len(skeys)==3 and i1['jr']==0 and '질문 2 / 2' in i1['done1'] and '고마워요' not in i1['done1'] and '다 풀었어요' in i1['done2'] and '맞았어요' not in i1['done2'] and len(dbget('polls/%s/votes'%Q1))==3 and len(dbget('polls/%s/votes'%Q2))==2)
     qb=T.new_page(); qb.on('pageerror',lambda e: errs.append(str(e))); qb.goto(APP+'?b='+Q1); qb.wait_for_timeout(1200)
     qa=b.new_context(viewport={'width':1200,'height':800}); setup(qa); qv=qa.new_page(); qv.goto(APP+'?b='+Q1); qv.wait_for_timeout(900)
     e2=qb.locator('.bar').count()==0 and '푸는 중' in qb.inner_text('#bm') and '들어온 번호 3명 / 5명' in qb.inner_text('.b-seats').replace('\n',' ') and [x.inner_text() for x in qb.locator('.b-seats span').all()]==['1','3','5'] and qv.locator('.b-seats span').count()==3 and qb.locator('#bsc').count()==1 and qb.locator('#btb').count()==1 and qv.locator('#bsc').count()==0 and qv.locator('#btb').count()==0 and qv.locator('#bds').count()==0
@@ -474,11 +474,13 @@ try:
     t.select_option('#mfl','self'); t.click('#mc'); t.wait_for_timeout(900)
     check('고치기: 넘어가는 방식을 바꾸면 묶음 전체에 적용 · 순서 목록 그대로', e3 and [dbget('polls/%s/meta/flow'%c) for c in (A,B,C)]==['self']*3 and sibs(B)==[A,B,C] and dbget('polls/%s/meta/type'%B)=='text')
     S=b.new_context(viewport={'width':390,'height':800}); setup(S); sp=S.new_page(); sp.on('pageerror',lambda e: errs.append(str(e))); sp.goto(APP+'?p='+A); sp.wait_for_timeout(500)
-    sp.locator('.opt').nth(1).click(); sp.click('#js'); sp.wait_for_timeout(500); e4='다음 질문 (2 / 3)' in sp.inner_text('#jnx') and '앱 모음' not in sp.inner_text('#jc')
-    sp.click('#jnx'); sp.wait_for_timeout(700); e5=('p='+B) in sp.url and '질문 2 / 3' in sp.inner_text('#jc') and sp.locator('.ja').count()==1
-    sp.locator('.ja').first.fill('줄넘기'); sp.click('#js'); sp.wait_for_timeout(500); sp.click('#jnx'); sp.wait_for_timeout(700)
-    e6=('p='+C) in sp.url and '질문 3 / 3' in sp.inner_text('#jc'); sp.locator('.opt').nth(0).click(); sp.click('#js'); sp.wait_for_timeout(500)
-    check('스스로 넘어가기: 다음 질문 단추로 끝까지 · 마지막에만 끝 주소', e4 and e5 and e6 and sp.locator('#jnx').count()==0 and len(dbget('polls/%s/votes'%B))==1 and len(dbget('polls/%s/votes'%C))==1)
+    sp.locator('.opt').nth(1).click(); sp.click('#js'); sp.wait_for_timeout(900); e4=('p='+B) in sp.url and '고마워요' not in sp.inner_text('#jc') and '앱 모음' not in sp.inner_text('#jc')
+    e5='질문 2 / 3' in sp.inner_text('#jc') and sp.locator('.ja').count()==1
+    sp.locator('.ja').first.fill('줄넘기'); sp.click('#js'); sp.wait_for_timeout(900)
+    e6=('p='+C) in sp.url and '질문 3 / 3' in sp.inner_text('#jc'); sp.locator('.opt').nth(0).click(); sp.click('#js'); sp.wait_for_timeout(600)
+    e7='다 답했어요' in sp.inner_text('#jc') and '질문 3개에 모두 답했어요' in sp.inner_text('#jc') and sp.locator('#jnx').count()==0 and '처음 질문부터 다시 보기' in sp.inner_text('#jc')
+    sp.goto(APP+'?p='+A); sp.wait_for_timeout(700); e8='고마워요' in sp.inner_text('#jc') and '다음 질문으로 (2번)' in sp.inner_text('#jnx')
+    check('스스로 넘어가기: 답을 내면 결과 없이 바로 다음 질문 · 마지막에 다 답했어요와 끝 주소 · 앞 질문을 다시 열면 다음 질문으로 단추', e4 and e5 and e6 and e7 and e8 and len(dbget('polls/%s/votes'%B))==1 and len(dbget('polls/%s/votes'%C))==1, '%s %s %s %s %s'%(e4,e5,e6,e7,e8))
     # 결과 화면 쪽 넘기기
     sb=T.new_page(); sb.on('pageerror',lambda e: errs.append(str(e))); sb.goto(APP+'?b='+A); sb.wait_for_timeout(1000)
     e7='1 / 3' in sb.inner_text('#bnv') and sb.is_disabled('#bpv') and '첫째 질문' in sb.inner_text('#bm') and ('p='+A) in sb.inner_text('#bj')

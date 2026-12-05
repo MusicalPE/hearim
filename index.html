@@ -290,7 +290,7 @@
    결과 화면: ?b=설문번호 (큰 화면용, 실시간)   ·   만들기: 첫 화면에서 구글 로그인
    자리: polls/{번호}/meta (질문·보기·열림), polls/{번호}/votes/{참여자 번호} = { c: 고른 보기, t: 한 줄 의견, at }
          users/{uid}/polls/{번호} = 만든 때 */
-const VERSION = '2.8.0';
+const VERSION = '2.9.0';
 const MAX_POLLS = 100;   // 한 사람이 만들어 둘 수 있는 설문 수 (무료 저장 공간을 함께 쓰므로)
 const CFG = window.HEARIM_CONFIG || null;
 const FB_SDK = 'https://www.gstatic.com/firebasejs/10.14.1';
@@ -623,7 +623,7 @@ function pageJoin(code){
   }
   const tail = function(){
     const nx = nextOf();
-    if (nx) return meta.flow === 'with' ? '' : '<a class="btn main sm" id="jnx" href="' + esc(joinUrl(nx.code)) + '">다음 질문 (' + nx.no + ' / ' + nx.of + ')</a>';
+    if (nx) return meta.flow === 'with' ? '' : '<a class="btn main sm" id="jnx" href="' + esc(joinUrl(nx.code)) + '">다음 질문으로 (' + nx.no + '번)</a>';
     return meta.link && /^https:\/\//.test(meta.link) ? '<a class="btn main sm" href="' + esc(meta.link) + '" target="_blank" rel="noopener">' + esc(meta.linkLabel || '더 보기') + '</a>' : '';
   };
   const wait = function(){ return nextOf() && meta.flow === 'with' ? '<p class="msg" style="margin-top:14px">앞의 큰 화면에 다음 질문이 뜨면 그 QR을 찍어 주세요.</p>' : ''; };
@@ -639,7 +639,7 @@ function pageJoin(code){
       const a = vals(); if (!a.length) return;
       $('js').disabled = true; $('jm').innerHTML = '<p class="hint">보내는 중…</p>';
       rest('polls/' + code + '/votes/' + vid, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a: a, at: { '.sv': 'timestamp' } }) })
-        .then(function(){ prev = { a: a }; ls.set(doneKey, JSON.stringify(prev)); done(); })
+        .then(function(){ prev = { a: a }; ls.set(doneKey, JSON.stringify(prev)); const nx = nextOf(); if (nx && meta.flow !== 'with' && qzOf(meta) !== 'bell') { location.assign(joinUrl(nx.code)); return; } done(); })
         .catch(function(e){
           $('js').disabled = false;
           rest('polls/' + code + '/meta').then(function(m){ if (m && (m.open === false || revOf(m) >= 0)) { meta = m; closed(); } else $('jm').innerHTML = '<p class="msg bad">보내지 못했어요. 잠시 뒤 다시 눌러 주세요. (' + esc(e.message) + ')</p>'; })
@@ -680,7 +680,11 @@ function pageJoin(code){
     const body = mu ? { m: sel, at: { '.sv': 'timestamp' } } : { c: pick, at: { '.sv': 'timestamp' } }; if (t) body.t = t;
     $('js').disabled = true; $('jm').innerHTML = '<p class="hint">보내는 중…</p>';
     rest('polls/' + code + '/votes/' + vid, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-      .then(function(){ prev = mu ? { m: sel, t: t } : { c: pick, t: t }; ls.set(doneKey, JSON.stringify(prev)); done(); })
+      .then(function(){
+        prev = mu ? { m: sel, t: t } : { c: pick, t: t }; ls.set(doneKey, JSON.stringify(prev));
+        const nx = nextOf(); if (nx && meta.flow !== 'with' && qzOf(meta) !== 'bell') { location.assign(joinUrl(nx.code)); return; }
+        done();
+      })
       .catch(function(e){
         $('js').disabled = false;
         // 마감된 설문은 규칙이 막음 — 다시 읽어서 마감인지 확인
@@ -720,10 +724,11 @@ function pageJoin(code){
   function done(){
     if (qzOf(meta) === 'bell' && seat) { bsig = ''; return bell(); }
     const opts = optsOf(meta); onDone = true; watch();
-    box.innerHTML = who() + '<h1>고마워요!</h1><p class="hint" style="margin:0 0 14px">' + (isText(meta) ? '낸 답' : '고른 답') + ': <b style="color:var(--ink)">' + esc(isText(meta) ? (prev.a || []).join(', ') : labOf(prev)) + '</b></p>' + mark() +
+    const sb = sibOf(meta), last = sb.length > 1 && sb.indexOf(code) === sb.length - 1;
+    box.innerHTML = who() + '<h1>' + (last ? '다 답했어요!' : '고마워요!') + '</h1>' + (last ? '<p class="msg" style="margin:0 0 12px">질문 ' + sb.length + '개에 모두 답했어요. 고마워요!</p>' : '') + '<p class="hint" style="margin:0 0 14px">' + (last ? '마지막 질문에 ' : '') + (isText(meta) ? '낸 답' : '고른 답') + ': <b style="color:var(--ink)">' + esc(isText(meta) ? (prev.a || []).join(', ') : labOf(prev)) + '</b></p>' + mark() +
       (qzOf(meta) === 'solo' ? '<div id="jq"></div>' : (meta.res ? '<div id="jr"></div>' : '<p class="msg">결과는 앞의 큰 화면에서 볼 수 있어요.</p>')) +
       '<div class="row" style="margin-top:16px">' + (meta.open !== false && revOf(meta) < 0 ? '<button type="button" class="btn sm" id="jch">답 바꾸기</button>' : '') +
-      tail() + '</div>' + wait();
+      tail() + (last && meta.flow !== 'with' && !seat ? '<a class="btn sm" href="' + esc(joinUrl(sb[0])) + '">처음 질문부터 다시 보기</a>' : '') + '</div>' + wait();
     if ($('jr')) resultBox();
     if ($('jq')) scoreBox();
     if ($('jch')) $('jch').addEventListener('click', function(){ if (typeof prev.c === 'number') pick = prev.c; picks = picksOf(prev, optsOf(meta).length); form(); });
