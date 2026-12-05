@@ -389,6 +389,20 @@ try:
     check('골든벨: 퀴즈 처음부터(번호·결과 지우고 뒤 문제 다시 대기, 아이는 번호부터) · 고치기에 그대로 채워짐 · 남은 사람 수만 보여 주기', g8 and g9 and g10 and g11 and bsum['a']==0 and bsum['k']==1 and 'ns' not in bsum and '남은 사람 0' in gb.inner_text('.b-alive').replace('\n',' ') and gb.locator('.b-seats').count()==0 and '탈락했어요' in jc(b1), '%s %s %s %s %s'%(g8,g9,g10,g11,bsum))
     for x in (b1,b2,b3): x.context.close()
     gb.close(); d=t.locator('.poll[data-code="%s"] [data-act=del]'%G1); d.click(); d.click(); t.wait_for_timeout(1500)
+    # ===== 적어서 내기: 안 적고 넘어가기 =====
+    t.reload(); t.wait_for_timeout(800); qn=lambda i: t.locator('#qs .qb').nth(i)
+    t.fill('#mq','더 있었으면 하는 기능은?'); t.check('#mt1'); k0=t.locator('.q-skip').first.is_visible(); t.locator('.q-skip').first.check()
+    t.click('#qadd'); qn(1).locator('.q-q').fill('다음에도 쓸 건가요?'); qn(1).locator('.q-o input').nth(0).fill('네'); qn(1).locator('.q-o input').nth(1).fill('아니요')
+    t.click('#mc'); t.wait_for_timeout(1500); K1=t.locator('.poll').first.get_attribute('data-code'); ks2=sibs(K1)
+    KC=b.new_context(viewport={'width':390,'height':800}); setup(KC); kp=KC.new_page(); kp.on('pageerror',lambda e: errs.append(str(e))); kp.goto(APP+'?p='+K1); kp.wait_for_timeout(700)
+    k1=kp.locator('#jsk').count()==1 and '안 적어도 돼요' in kp.inner_text('#jc')
+    kp.click('#jsk'); kp.wait_for_timeout(900); k2=('p='+ks2[1]) in kp.url and dbget('polls/%s/votes'%K1) is None
+    kp.locator('.opt').nth(0).click(); kp.click('#js'); kp.wait_for_timeout(700); k3='다 답했어요' in kp.inner_text('#jc')
+    kp.goto(APP+'?p='+K1); kp.wait_for_timeout(900); k4='답을 적지 않고 넘어갔어요' in kp.inner_text('#jc') and kp.locator('#jch').count()==1
+    kp.click('#jch'); kp.wait_for_timeout(200); kp.locator('.ja').first.fill('기록 그래프'); kp.click('#js'); kp.wait_for_timeout(900); k5=len(dbget('polls/%s/votes'%K1) or {})==1
+    t.reload(); t.wait_for_timeout(900); t.locator('.poll[data-code="%s"] [data-act=edit]'%K1).click(); t.wait_for_timeout(700); k6=t.locator('.q-skip').first.is_checked(); t.click('#mx')
+    check('적어서 내기 건너뛰기: 만들 때 켜기 · 참여자 건너뛰기 단추로 답 없이 다음 질문 · 다시 열면 넘어갔다고 나오고 나중에 적어 낼 수 있음 · 고치기에 그대로', k0 and k1 and k2 and k3 and k4 and k5 and k6 and dbget('polls/%s/meta/skip'%K1) is True, '%s %s %s %s %s %s %s'%(k0,k1,k2,k3,k4,k5,k6))
+    KC.close(); d=t.locator('.poll[data-code="%s"] [data-act=del]'%K1); d.click(); d.click(); t.wait_for_timeout(1200)
     # ===== 붙여 넣어 만들기 =====
     t.reload(); t.wait_for_timeout(800); qn=lambda i: t.locator('#qs .qb').nth(i)
     p0=t.locator('#qpw').is_hidden(); t.click('#qpaste'); p0=p0 and t.locator('#qpt').is_visible()

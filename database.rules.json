@@ -92,6 +92,9 @@
           "multi": {
             ".validate": "newData.isBoolean()"
           },
+          "skip": {
+            ".validate": "newData.isBoolean()"
+          },
           "$other": {
             ".validate": false
           }

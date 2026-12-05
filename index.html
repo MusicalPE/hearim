@@ -290,7 +290,7 @@
    결과 화면: ?b=설문번호 (큰 화면용, 실시간)   ·   만들기: 첫 화면에서 구글 로그인
    자리: polls/{번호}/meta (질문·보기·열림), polls/{번호}/votes/{참여자 번호} = { c: 고른 보기, t: 한 줄 의견, at }
          users/{uid}/polls/{번호} = 만든 때 */
-const VERSION = '2.9.0';
+const VERSION = '3.0.0';
 const MAX_POLLS = 100;   // 한 사람이 만들어 둘 수 있는 설문 수 (무료 저장 공간을 함께 쓰므로)
 const CFG = window.HEARIM_CONFIG || null;
 const FB_SDK = 'https://www.gstatic.com/firebasejs/10.14.1';
@@ -630,11 +630,15 @@ function pageJoin(code){
   function formText(){
     const mx = maxOf(meta), pa = prev && prev.a || []; let h = '';
     for (let i = 0; i < mx; i++) h += '<input type="text" class="ja" maxlength="20" autocomplete="off" aria-label="답 ' + (i + 1) + '" placeholder="' + (mx > 1 ? '답 ' + (i + 1) : '짧게 적어 주세요') + '" value="' + esc(pa[i] || '') + '" style="margin-bottom:8px">';
-    box.innerHTML = step() + '<p class="hint">' + (prev ? '이미 낸 답을 바꿀 수 있어요' : (mx > 1 ? '답을 ' + mx + '개까지 적을 수 있어요' : '답을 적어 주세요')) + ' · 20자까지 · 기호는 빠져요</p><p class="q">' + esc(meta.q) + '</p>' + h +
-      '<div id="jm"></div><div class="row" style="margin-top:14px"><button type="button" class="btn main" id="js" style="flex:1">' + (prev ? '바꿔서 내기' : '내기') + '</button></div>' +
+    const sk = !!meta.skip && !pa.length;   // 안 적고 넘어가도 되는 질문(이미 적어 낸 답이 있으면 바꾸기만)
+    box.innerHTML = step() + '<p class="hint">' + (prev && pa.length ? '이미 낸 답을 바꿀 수 있어요' : (mx > 1 ? '답을 ' + mx + '개까지 적을 수 있어요' : '답을 적어 주세요')) + (meta.skip ? ' · 안 적어도 돼요' : '') + ' · 20자까지 · 기호는 빠져요</p><p class="q">' + esc(meta.q) + '</p>' + h +
+      '<div id="jm"></div><div class="row" style="margin-top:14px"><button type="button" class="btn main" id="js" style="flex:1">' + (prev && pa.length ? '바꿔서 내기' : '내기') + '</button>' + (sk ? '<button type="button" class="btn" id="jsk">건너뛰기</button>' : '') + '</div>' +
       '<p class="hint" style="margin:12px 0 0">이름 없이 익명으로 모여요. 적은 답은 앞의 큰 화면에 그대로 보여요.</p>';
     const vals = function(){ const out = [], seen = {}; box.querySelectorAll('.ja').forEach(function(i){ const v = cleanAns(i.value), k = normAns(v); if (v && !seen[k]) { seen[k] = 1; out.push(v); } }); return out; };
     const sync = function(){ $('js').disabled = !vals().length; };
+    // 건너뛰기: 답을 저장하지 않고 이 기기에만 넘어갔다고 적어 둠
+    const skip = function(){ prev = { a: [], s: 1 }; ls.set(doneKey, JSON.stringify(prev)); const nx = nextOf(); if (nx && meta.flow !== 'with' && qzOf(meta) !== 'bell') { location.assign(joinUrl(nx.code)); return; } done(); };
+    if ($('jsk')) $('jsk').addEventListener('click', skip);
     const go = function(){
       const a = vals(); if (!a.length) return;
       $('js').disabled = true; $('jm').innerHTML = '<p class="hint">보내는 중…</p>';
@@ -694,7 +698,7 @@ function pageJoin(code){
   }
   // 만든 사람이 답을 지웠으면(이 기기의 답이 더는 없으면) 기억을 지우고 다시 고르게 함 — 번호로 푸는 퀴즈는 따로 처리
   let onDone = false, gtm = 0;
-  const canRedo = function(){ return !seat && meta.open !== false && revOf(meta) < 0; };
+  const canRedo = function(){ return !seat && meta.open !== false && revOf(meta) < 0 && !(prev && prev.s); };
   const gone = function(){
     onDone = false; clearTimeout(gtm); prev = null; pick = -1; picks = []; ls.set(doneKey, ''); form();
     const m = $('jm'); if (m) m.innerHTML = '<p class="msg">선생님이 답을 지웠어요. 다시 골라 주세요.</p>';
@@ -725,7 +729,7 @@ function pageJoin(code){
     if (qzOf(meta) === 'bell' && seat) { bsig = ''; return bell(); }
     const opts = optsOf(meta); onDone = true; watch();
     const sb = sibOf(meta), last = sb.length > 1 && sb.indexOf(code) === sb.length - 1;
-    box.innerHTML = who() + '<h1>' + (last ? '다 답했어요!' : '고마워요!') + '</h1>' + (last ? '<p class="msg" style="margin:0 0 12px">질문 ' + sb.length + '개에 모두 답했어요. 고마워요!</p>' : '') + '<p class="hint" style="margin:0 0 14px">' + (last ? '마지막 질문에 ' : '') + (isText(meta) ? '낸 답' : '고른 답') + ': <b style="color:var(--ink)">' + esc(isText(meta) ? (prev.a || []).join(', ') : labOf(prev)) + '</b></p>' + mark() +
+    box.innerHTML = who() + '<h1>' + (last ? '다 답했어요!' : '고마워요!') + '</h1>' + (last ? '<p class="msg" style="margin:0 0 12px">질문 ' + sb.length + '개에 모두 답했어요. 고마워요!</p>' : '') + (prev.s ? '<p class="hint" style="margin:0 0 14px">' + (last ? '마지막 질문은 ' : '이 질문은 ') + '답을 적지 않고 넘어갔어요.</p>' : '<p class="hint" style="margin:0 0 14px">' + (last ? '마지막 질문에 ' : '') + (isText(meta) ? '낸 답' : '고른 답') + ': <b style="color:var(--ink)">' + esc(isText(meta) ? (prev.a || []).join(', ') : labOf(prev)) + '</b></p>') + mark() +
       (qzOf(meta) === 'solo' ? '<div id="jq"></div>' : (meta.res ? '<div id="jr"></div>' : '<p class="msg">결과는 앞의 큰 화면에서 볼 수 있어요.</p>')) +
       '<div class="row" style="margin-top:16px">' + (meta.open !== false && revOf(meta) < 0 ? '<button type="button" class="btn sm" id="jch">답 바꾸기</button>' : '') +
       tail() + (last && meta.flow !== 'with' && !seat ? '<a class="btn sm" href="' + esc(joinUrl(sb[0])) + '">처음 질문부터 다시 보기</a>' : '') + '</div>' + wait();
@@ -1046,7 +1050,7 @@ function pageHome(){
       '<label class="chk q-rvw" hidden><input type="checkbox" class="q-rv"><span>부활 문제 <span class="hint">(탈락한 친구만 풀고, 맞히면 다시 살아나요)</span></span></label>' +
       '<div class="q-mlw"><label class="chk"><input type="checkbox" class="q-ml"><span>여러 개 고를 수 있게</span></label><select class="q-mlx" aria-label="고를 수 있는 개수" style="max-width:220px; margin:-2px 0 6px 34px" hidden><option value="0">개수 제한 없음</option><option value="2">2개까지</option><option value="3">3개까지</option><option value="4">4개까지</option><option value="5">5개까지</option></select></div>' +
       '<label class="chk q-askw" data-k="maskw"><input type="checkbox" class="q-ask" data-k="mask" checked><span>한 줄 의견도 받기</span></label></div>' +
-      '<div class="q-tx" data-k="mtx" hidden><label class="f">한 사람이 낼 수 있는 답</label><select class="q-max" data-k="mmx" aria-label="한 사람이 낼 수 있는 답"><option value="1">1개</option><option value="2">2개까지</option><option value="3">3개까지</option><option value="4">4개까지</option><option value="5">5개까지</option></select><p class="hint" style="margin:8px 0 0">답은 20자까지 받고, 글자와 숫자만 남겨요(기호는 빠져요). 적은 답은 결과 화면에 그대로 뜨고, 만든 사람은 글자를 눌러 숨길 수 있어요.</p><label class="chk"><input type="checkbox" class="q-mod" data-k="mmod"><span>확인한 뒤 띄우기 <span class="hint">(내가 띄운 답만 결과 화면에 나와요)</span></span></label></div>';
+      '<div class="q-tx" data-k="mtx" hidden><label class="f">한 사람이 낼 수 있는 답</label><select class="q-max" data-k="mmx" aria-label="한 사람이 낼 수 있는 답"><option value="1">1개</option><option value="2">2개까지</option><option value="3">3개까지</option><option value="4">4개까지</option><option value="5">5개까지</option></select><p class="hint" style="margin:8px 0 0">답은 20자까지 받고, 글자와 숫자만 남겨요(기호는 빠져요). 적은 답은 결과 화면에 그대로 뜨고, 만든 사람은 글자를 눌러 숨길 수 있어요.</p><label class="chk"><input type="checkbox" class="q-mod" data-k="mmod"><span>확인한 뒤 띄우기 <span class="hint">(내가 띄운 답만 결과 화면에 나와요)</span></span></label><label class="chk"><input type="checkbox" class="q-skip"><span>안 적어도 넘어갈 수 있게 <span class="hint">(건너뛰기 단추가 생겨요)</span></span></label></div>';
     const $q = function(sel){ return el.querySelector(sel); }, mo = $q('.q-o');
     const renum = function(){
       Array.prototype.forEach.call(mo.children, function(r, i){ r.querySelector('input').placeholder = '보기 ' + (i + 1); }); $q('.q-add').disabled = mo.children.length >= 6;
@@ -1066,7 +1070,7 @@ function pageHome(){
     $q('.q-ox').addEventListener('click', function(){ if (locked) return; mo.innerHTML = ''; $q('.q-ans').value = ''; addOpt('O'); addOpt('X'); });
     $q('.q-q').value = d.q || ''; if (d.type === 'text') $q('.q-t1').checked = true;
     (d.opts || []).forEach(function(o){ addOpt(o, locked > 0); }); while (mo.children.length < 2) addOpt();
-    $q('.q-ask').checked = d.ask !== false; $q('.q-max').value = String(d.max || 1); $q('.q-mod').checked = !!d.mod; $q('.q-rv').checked = !!d.rv; $q('.q-ml').checked = !!d.multi; $q('.q-mlx').value = String(d.mlx || 0); $q('.q-mlx').hidden = !d.multi;
+    $q('.q-ask').checked = d.ask !== false; $q('.q-max').value = String(d.max || 1); $q('.q-mod').checked = !!d.mod; $q('.q-rv').checked = !!d.rv; $q('.q-ml').checked = !!d.multi; $q('.q-skip').checked = !!d.skip; $q('.q-mlx').value = String(d.mlx || 0); $q('.q-mlx').hidden = !d.multi;
     $q('.q-ml').addEventListener('change', function(){ $q('.q-mlx').hidden = !$q('.q-ml').checked; });
     if (d.code) $q('.q-t0').disabled = $q('.q-t1').disabled = true;   // 만든 뒤에는 답하는 방식을 못 바꿈
     tog();
@@ -1082,7 +1086,7 @@ function pageHome(){
       },
       get: function(){
         const ins = Array.prototype.map.call(mo.querySelectorAll('input'), function(i){ return i.value.trim(); });
-        return { q: $q('.q-q').value.trim(), text: $q('.q-t1').checked, ins: ins, opts: ins.filter(Boolean), ar: $q('.q-ans').value, ask: $q('.q-ask').checked, max: Math.min(5, Math.max(1, Number($q('.q-max').value) || 1)), mod: $q('.q-mod').checked, rv: $q('.q-rv').checked, ml: $q('.q-ml').checked, mlx: Number($q('.q-mlx').value) || 0 };
+        return { q: $q('.q-q').value.trim(), text: $q('.q-t1').checked, ins: ins, opts: ins.filter(Boolean), ar: $q('.q-ans').value, ask: $q('.q-ask').checked, max: Math.min(5, Math.max(1, Number($q('.q-max').value) || 1)), mod: $q('.q-mod').checked, rv: $q('.q-rv').checked, ml: $q('.q-ml').checked, mlx: Number($q('.q-mlx').value) || 0, skip: $q('.q-skip').checked };
       }
     };
     const kill = function(){ Qb.splice(Qb.indexOf(b), 1); el.remove(); update(); };
@@ -1134,7 +1138,7 @@ function pageHome(){
       fill: function(codes, by){
         form.reset(); Qb = []; $('qs').innerHTML = '';
         const m0 = by[codes[0]].meta, es = { codes: codes.slice(), by: by }; eset = es; kind = qzOf(m0) ? 'quiz' : 'poll';
-        codes.forEach(function(c){ const v = by[c], m = v.meta, tx = isText(m); addQ({ code: c, q: m.q, type: tx ? 'text' : 'pick', opts: optsOf(m), ask: !!m.ask, max: maxOf(m), mod: !!m.mod, rv: !!m.rv, multi: !!m.multi, mlx: m.multi && !tx ? Number(m.max) || 0 : 0, votes: (tx ? tallyText(m, v.votes) : tally(m, v.votes)).total, base: m }); });
+        codes.forEach(function(c){ const v = by[c], m = v.meta, tx = isText(m); addQ({ code: c, q: m.q, type: tx ? 'text' : 'pick', opts: optsOf(m), ask: !!m.ask, max: maxOf(m), mod: !!m.mod, rv: !!m.rv, multi: !!m.multi, skip: !!m.skip, mlx: m.multi && !tx ? Number(m.max) || 0 : 0, votes: (tx ? tallyText(m, v.votes) : tally(m, v.votes)).total, base: m }); });
         $('mfl').value = m0.flow === 'with' ? 'with' : 'self'; $('mqz').value = qzOf(m0); $('mns').value = qzOf(m0) === 'bell' && !m0.nshow ? '0' : '1'; $('msn').value = String(seatsOf(m0)); $('mres').checked = !!m0.res; $('ml').value = m0.link || ''; $('mll').value = m0.linkLabel || '';
         $('me').innerHTML = '<p class="msg">번호 <span class="code">' + esc(codes[0]) + '</span> ' + (codes.length > 1 ? '묶음(질문 ' + codes.length + '개)을' : '설문을') + ' 고치는 중이에요.</p>'; $('mm').innerHTML = '';
         update();
@@ -1208,7 +1212,7 @@ function pageHome(){
         // 정답: 고른 줄이 (빈 줄을 뺀) 보기 가운데 몇 번째인지로 저장
         if (qk) { if (g.ar !== '') { if (!g.ins[g.ar]) return bad(pre(i) + '정답으로 고른 보기가 비어 있어요.'); it.ans = g.ins.slice(0, Number(g.ar)).filter(Boolean).length; } else return bad(pre(i) + '정답을 골라 주세요.'); }
         it.ask = !qk && g.ask; it.multi = !qk && g.ml; it.mlx = it.multi && g.mlx >= 2 ? Math.min(5, g.mlx) : 0;
-      } else { it.max = g.max; it.mod = g.mod; }
+      } else { it.max = g.max; it.mod = g.mod; it.skip = g.skip; }
       it.rv = g.rv && i > 0;
       items.push(it);
     }
@@ -1222,7 +1226,7 @@ function pageHome(){
     const build = function(it, i, sb){
       const base = it.b.base, m = { owner: user.uid, q: it.q, open: base ? base.open !== false : true, ask: !!it.ask, res: res, at: base ? base.at : now + i };
       if (it.multi) { m.multi = true; if (it.mlx) m.max = it.mlx; }   // 여러 개 고르기의 max: 고를 수 있는 개수(없으면 제한 없음)
-      if (it.text) { m.type = 'text'; m.max = it.max; if (it.mod) m.mod = true; if (base && hideOf(base).length) m.hide = hideOf(base); } else m.opts = it.opts;
+      if (it.text) { m.type = 'text'; m.max = it.max; if (it.mod) m.mod = true; if (it.skip) m.skip = true; if (base && hideOf(base).length) m.hide = hideOf(base); } else m.opts = it.opts;
       // 대기 중이던 질문: 묶음의 둘째부터면 그대로 대기, 맨 앞으로 옮겼거나 하나만 남았으면 엶
       if (base && base.wait) { if (sb && sb.length > 1 && i > 0) m.wait = true; else m.open = true; }
       if (link) { m.link = link.slice(0, 300); if (label) m.linkLabel = label.slice(0, 30); }
