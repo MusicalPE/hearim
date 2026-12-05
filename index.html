@@ -290,7 +290,7 @@
    결과 화면: ?b=설문번호 (큰 화면용, 실시간)   ·   만들기: 첫 화면에서 구글 로그인
    자리: polls/{번호}/meta (질문·보기·열림), polls/{번호}/votes/{참여자 번호} = { c: 고른 보기, t: 한 줄 의견, at }
          users/{uid}/polls/{번호} = 만든 때 */
-const VERSION = '3.0.0';
+const VERSION = '3.0.1';
 const MAX_POLLS = 100;   // 한 사람이 만들어 둘 수 있는 설문 수 (무료 저장 공간을 함께 쓰므로)
 const CFG = window.HEARIM_CONFIG || null;
 const FB_SDK = 'https://www.gstatic.com/firebasejs/10.14.1';
@@ -1415,7 +1415,7 @@ function pageReport(code){
       const m = metas[i] || {}, tx = isText(m), qz = !!qzOf(m);
       if (tx) {
         const t = tallyText(m, votes[i]); most = Math.max(most, t.total);
-        const its = t.items.slice().sort(function(a, b){ return b.count - a.count; }), top = its.slice(0, 24);
+        const its = t.items.slice().sort(function(a, b){ return b.count - a.count; }), top = its;
         return '<div class="rq"><h3>' + (i + 1) + '. ' + esc(m.q) + '</h3><p class="m">적어서 내기 · ' + n(t.total) + '명</p>' +
           (top.length ? '<div class="rw">' + top.map(function(it){ return '<span>' + esc(it.label) + (it.count > 1 ? '<b>' + it.count + '</b>' : '') + '</span>'; }).join('') + '</div>' + (its.length > top.length ? '<p class="m" style="margin:6px 0 0">그 밖에 ' + (its.length - top.length) + '개</p>' : '') : '<p class="m">답이 없어요.</p>') + '</div>';
       }
@@ -1425,7 +1425,7 @@ function pageReport(code){
       const okN = ak >= 0 ? t.counts[ak] || 0 : -1;
       return '<div class="rq"><h3>' + (i + 1) + '. ' + esc(m.q) + '</h3><p class="m">' + kind + ' · ' + n(t.total) + '명' + (okN >= 0 && t.total ? ' · 정답률 ' + Math.round(okN / t.total * 100) + '%' : '') + '</p>' +
         t.opts.map(function(o, k){ const c2 = t.counts[k], pct = t.total ? Math.round(c2 / t.total * 100) : 0; return '<div class="rr' + (k === ak ? ' ok' : '') + '"><span class="l">' + esc(o) + (k === ak ? '<span class="ok-t">정답</span>' : '') + '</span><span class="v">' + n(c2) + '명 · ' + pct + '%</span><span class="b"><i style="width:' + pct + '%"></i></span></div>'; }).join('') +
-        (t.cmts.length ? '<ul class="rc">' + t.cmts.slice(0, 6).map(function(x){ return '<li>' + esc(x.t) + '</li>'; }).join('') + (t.cmts.length > 6 ? '<li>그 밖에 ' + (t.cmts.length - 6) + '개</li>' : '') + '</ul>' : '') + '</div>';
+        (t.cmts.length ? '<ul class="rc">' + t.cmts.map(function(x){ return '<li>' + esc(x.t) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
     });
     let dist = '';
     if (d.dist && listOf(d.dist.d).length) {
