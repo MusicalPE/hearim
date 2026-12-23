@@ -403,6 +403,77 @@ try:
     t.reload(); t.wait_for_timeout(900); t.locator('.poll[data-code="%s"] [data-act=edit]'%K1).click(); t.wait_for_timeout(700); k6=t.locator('.q-skip').first.is_checked(); t.click('#mx')
     check('적어서 내기 건너뛰기: 만들 때 켜기 · 참여자 건너뛰기 단추로 답 없이 다음 질문 · 다시 열면 넘어갔다고 나오고 나중에 적어 낼 수 있음 · 고치기에 그대로', k0 and k1 and k2 and k3 and k4 and k5 and k6 and dbget('polls/%s/meta/skip'%K1) is True, '%s %s %s %s %s %s %s'%(k0,k1,k2,k3,k4,k5,k6))
     KC.close(); d=t.locator('.poll[data-code="%s"] [data-act=del]'%K1); d.click(); d.click(); t.wait_for_timeout(1200)
+    # ===== 신청 받기 (선착순 + 예비) =====
+    t.reload(); t.wait_for_timeout(800); t.click('#tb2'); t.wait_for_timeout(100)
+    a0=t.locator('#apw').is_visible() and not t.locator('#qs').is_visible() and not t.locator('#qpaste').is_visible() and '신청 받기' in t.inner_text('#mh'); t.click('#tb0'); a0=a0 and t.locator('#qs').is_visible() and not t.locator('#apw').is_visible(); t.click('#tb2')
+    t.click('#mc'); t.wait_for_timeout(100); a0=a0 and '무엇을 신청받는지' in t.inner_text('#mm')
+    t.fill('#aq','겨울 체육 연수'); t.fill('#ad','때: 1월 9일\n곳: 체육관 <b>1층</b>'); t.fill('#acap','8'); t.fill('#awl','4'); t.fill('#ml','https://example.com/chat'); t.fill('#mll','안내방 들어가기'); t.click('#mc'); t.wait_for_timeout(900)
+    AP=t.locator('.poll').first.get_attribute('data-code'); am=dbget('polls/%s/meta'%AP); ao=dbget('apply/%s/open'%AP)
+    check('신청 받기 만들기: 셋째 갈래 · 빈 제목 막힘 · 정원 8 예비 4 → 받을 자리 12개', a0 and am['type']=='apply' and am['cap']==8 and am['wl']==4 and am['tel']=='wait' and len(ao)==12 and '확정 0/8명' in t.inner_text('.poll[data-code="%s"]'%AP), str(am))
+    def ap_page():
+        C=b.new_context(viewport={'width':390,'height':900}); setup(C); pg=C.new_page(); pg.on('pageerror',lambda e: errs.append(str(e))); pg.goto(APP+'?p='+AP); pg.wait_for_selector('#aps'); return pg
+    def ap_fill(pg,i,tel=None):
+        pg.fill('#ap_org','햇살초등학교'); pg.fill('#ap_pos','교사'); pg.fill('#ap_name','가상이름%d'%i)
+        if tel: pg.fill('#ap_tel',tel)
+        pg.check('#apag')
+    f1=ap_page(); a1='<b>1층</b>' in f1.inner_text('.ap-desc') and f1.locator('#ap_tel').count()==0 and '신청하기'==f1.inner_text('#aps')
+    f1.click('#aps'); a1=a1 and '소속을 적어' in f1.inner_text('#apm'); f1.fill('#ap_org','햇살초등학교'); f1.fill('#ap_pos','교사'); f1.fill('#ap_name','가상이름1'); f1.click('#aps'); a1=a1 and '동의해' in f1.inner_text('#apm')
+    f1.check('#apag'); f1.click('#aps'); f1.wait_for_selector('.ap-big'); a2='확정됐어요' in f1.inner_text('#jc') and '8명 가운데 1번째' in f1.inner_text('#jc') and f1.locator('a.btn.main').get_attribute('href')=='https://example.com/chat'
+    f1.reload(); f1.wait_for_selector('.ap-big'); a3='확정됐어요' in f1.inner_text('#jc') and f1.locator('#aps').count()==0
+    check('신청하기: 안내 글(기호 그대로) · 빈 칸·동의 막힘 · 확정 1번째 · 다시 열어도 그대로 · 정원 안에는 전화번호 안 받음', a1 and a2 and a3 and 'tel' not in getc('ainfo/%s/n001'%AP,'teacher1'), '%s %s %s'%(a1,a2,a3))
+    check('신청 정보는 만든 사람만 읽음', getc('ainfo/'+AP)==401 and getc('ainfo/'+AP,'teacher2')==401 and '가상이름' not in json.dumps(dbget('apply/'+AP),ensure_ascii=False) and '가상이름' not in json.dumps(dbget('polls/'+AP),ensure_ascii=False))
+    # 13명이 같은 순간에 신청: 남은 확정 7자리 + 예비 4자리만
+    ps13=[ap_page() for _ in range(13)]
+    for i,pg in enumerate(ps13): ap_fill(pg,i+2)
+    for pg in ps13: pg.evaluate("setTimeout(function(){ document.getElementById('aps').click(); }, 700 - (Date.now() % 700))")
+    t.wait_for_timeout(9000)
+    ask=[pg for pg in ps13 if pg.locator('#ap_tel').count()]; sure=[pg for pg in ps13 if pg.locator('.ap-big').count() and '확정됐어요' in pg.inner_text('#jc')]
+    a4=len(sure)==7 and len(ask)==6 and all('적는 사이에 정원이 찼어요' in pg.inner_text('#jc') and pg.input_value('#ap_org')=='햇살초등학교' for pg in ask)
+    ranks=sorted(int(re.search(r'가운데 (\d+)번째',pg.inner_text('#jc')).group(1)) for pg in sure)
+    ask[0].click('#aps'); a5='전화번호를 확인' in ask[0].inner_text('#apm')
+    for i,pg in enumerate(ask): pg.fill('#ap_tel','0101234567%d'%i)
+    for pg in ask: pg.evaluate("setTimeout(function(){ document.getElementById('aps').click(); }, 700 - (Date.now() % 700))")
+    t.wait_for_timeout(5000)
+    wt=[pg for pg in ask if pg.locator('.ap-big').count()]; fullp=[pg for pg in ask if '신청이 모두 찼어요' in pg.inner_text('#jc')]
+    wn=sorted(re.search(r'예비 (\d+)번이에요',pg.inner_text('.ap-big')).group(1) for pg in wt); sl=dbget('apply/%s/s'%AP); inf=getc('ainfo/'+AP,'teacher1')
+    check('동시에 몰려도: 확정 8명에서 정확히 멈춤 · 순번 겹침 없음 · 적는 사이 차면 예비로 할지 다시 물음(적은 글 그대로)', a4 and ranks==[2,3,4,5,6,7,8], '%s %s %s'%(len(sure),len(ask),ranks))
+    check('예비: 전화번호 받음 · 예비 1~4번 · 그 뒤는 모두 찼다고 안내 · 자리 12개와 정보 12개가 짝이 맞음', a5 and wn==['1','2','3','4'] and len(fullp)==2 and len(sl)==12 and sorted(sl)==sorted(inf) and sum(1 for v in inf.values() if 'tel' in v)==4 and all(re.match(r'^010-1234-567\d$',v['tel']) for v in inf.values() if 'tel' in v), '%s %s %s'%(wn,len(fullp),len(sl)))
+    # 큰 화면: 인원만
+    ab=T.new_page(); ab.on('pageerror',lambda e: errs.append(str(e))); ab.goto(APP+'?b='+AP); ab.wait_for_timeout(1300); bt=ab.inner_text('body').replace('\n',' ')
+    check('신청 큰 화면: QR과 확정 8 / 예비 4, 이름은 없음', '확정 8 / 8명' in bt and '예비 4 / 4명' in bt and '다 받았어요' in bt and '가상이름' not in bt and ab.locator('#bj svg').count()==1 and ab.locator('#bls').count()==1, bt[:200]); ab.close()
+    # 명단
+    lp=T.new_page(); lp.on('pageerror',lambda e: errs.append(str(e))); lp.goto(t.locator('.poll[data-code="%s"] [data-act=list]'%AP).get_attribute('href')); lp.wait_for_selector('.ap-r'); row=lambda k: lp.locator('.ap-r[data-n="%s"]'%k)
+    l1=lp.locator('.ap-r').count()==12 and '확정 1' in row('n001').inner_text() and '가상이름1' in row('n001').inner_text() and '예비 1' in row('n009').inner_text() and '010-1234-567' in row('n009').inner_text() and lp.locator('.ap-r.call').count()==0
+    # 본인 취소 → 예비 1번이 확정으로, 연락 표시
+    f1.click('#apx'); f1.wait_for_timeout(200); f1.click('#apx'); f1.wait_for_timeout(900); l2='신청을 취소했어요' in f1.inner_text('#jc')
+    lp.wait_for_timeout(700); l3='빠짐' in row('n001').inner_text() and '스스로 취소' in row('n001').inner_text() and '확정 8' in row('n009').inner_text() and lp.locator('.ap-r.call').count()==1 and '예비 1명에게 연락' in lp.inner_text('#lc') and '예비 1' in row('n010').inner_text()
+    pro=[pg for pg in wt if '예비 1번' in pg.inner_text('.ap-big')][0]; pro.click('#aprl'); pro.wait_for_timeout(700); l4='확정됐어요' in pro.inner_text('#jc') and '자리가 나서' in pro.inner_text('#jc')
+    row('n009').locator('[data-a=msg]').click(); lp.wait_for_timeout(200); cm=lp.evaluate('navigator.clipboard.readText()'); l5='겨울 체육 연수' in cm and '님' in cm and row('n009').locator('a[href^="sms:0101234567"]').count()==1
+    row('n009').locator('[data-a=done]').click(); lp.wait_for_timeout(900); l6=lp.locator('.ap-r.call').count()==0 and '연락 마침' in row('n009').inner_text() and 'tel' not in getc('ainfo/%s/n009'%AP,'teacher1')
+    check('명단: 순서대로 12명 · 본인이 취소하면 예비 1번이 확정으로 올라오고 연락 표시 · 신청자 화면도 바뀜', l1 and l2 and l3 and l4, '%s %s %s %s'%(l1,l2,l3,l4))
+    check('연락할 글 복사 · 문자 쓰기 · 연락 마침을 누르면 전화번호가 바로 지워짐', l5 and l6, '%s %s %s'%(l5,l6,cm))
+    # 만든 사람이 빼기 · 되돌리기 · 빠진 만큼 더 받기
+    o=row('n002').locator('[data-a=out]'); o.click(); lp.wait_for_timeout(200); o.click(); lp.wait_for_timeout(900); m1='빠짐' in row('n002').inner_text() and '확정 8' in row('n010').inner_text() and '2명 더 받기' in lp.inner_text('#lmo')
+    o=row('n002').locator('[data-a=back]'); o.click(); lp.wait_for_timeout(200); o.click(); lp.wait_for_timeout(900); m2='확정 1' in row('n002').inner_text() and '예비 1' in row('n010').inner_text() and '1명 더 받기' in lp.inner_text('#lmo')
+    lp.click('#lmo'); lp.wait_for_timeout(800); m3=len(dbget('apply/%s/open'%AP))==13 and lp.locator('#lmo').count()==0
+    late=fullp[0]; late.reload(); late.wait_for_selector('#aps'); m4='예비 4번' in late.inner_text('#jc'); ap_fill(late,99,'010-9999-0000'); late.click('#aps'); late.wait_for_selector('.ap-big'); m4=m4 and '예비 4번이에요' in late.inner_text('#jc')
+    check('빠짐·되돌리기 · 빠진 만큼 더 받기 → 새로 온 사람은 맨 뒤 예비로', m1 and m2 and m3 and m4, '%s %s %s %s'%(m1,m2,m3,m4))
+    with lp.expect_download() as dl: lp.click('#lcs')
+    cs=open(dl.value.path(),encoding='utf-8-sig').read(); lp.click('#lcp'); lp.wait_for_timeout(200); tsv=lp.evaluate('navigator.clipboard.readText()')
+    m5=cs.startswith('"순서","소속","직위","이름","전화번호","신청한 때"') and cs.count('\n')==14 and '010-9999-0000' in cs and tsv.count('\n')==13 and '확정 1\t햇살초등학교\t교사' in tsv
+    # 고치기
+    t.reload(); t.wait_for_timeout(900); t.locator('.poll[data-code="%s"] [data-act=edit]'%AP).click(); t.wait_for_timeout(400); e1=t.input_value('#aq')=='겨울 체육 연수' and t.input_value('#acap')=='8' and t.locator('#tb0').is_disabled() and '둘째' not in t.input_value('#ad') and '체육관' in t.input_value('#ad')
+    t.fill('#acap','7'); t.click('#mc'); t.wait_for_timeout(700); e2='정원을 그보다 줄일 수 없어요' in t.inner_text('#mm'); t.fill('#acap','10'); t.click('#mc'); t.wait_for_timeout(1000); lp.wait_for_timeout(600)
+    e3=len(dbget('apply/%s/open'%AP))==15 and '확정 10' in row('n011').inner_text() and lp.locator('.ap-r.call').count()==2
+    check('명단 복사·내려받기 · 고치기: 확정된 수보다 정원을 못 줄임 · 정원을 늘리면 예비가 올라옴', m5 and e1 and e2 and e3, '%s %s %s %s'%(m5,e1,e2,e3))
+    # 마감 · 정보 지우기 · 지우기
+    lp.click('#lop'); lp.wait_for_timeout(800); g1=dbget('polls/%s/meta/open'%AP) is False; nw=b.new_context(); setup(nw); nwp=nw.new_page(); nwp.goto(APP+'?p='+AP); nwp.wait_for_timeout(800); g1=g1 and '마감됐어요' in nwp.inner_text('#jc'); nw.close()
+    lp.click('#lpd'); lp.wait_for_timeout(200); lp.click('#lpd'); lp.wait_for_timeout(900); g2=getc('ainfo/'+AP,'teacher1') is None and '정보를 지웠어요' in lp.inner_text('#lrows') and '가상이름' not in lp.inner_text('#lc') and len(dbget('apply/%s/s'%AP))==13
+    sure[0].reload(); sure[0].wait_for_timeout(900); g3='확정됐어요' in sure[0].inner_text('#jc')
+    XC=b.new_context(); setup(XC); XC.add_init_script("localStorage.setItem('stub_uid','teacher2')"); xp=XC.new_page(); xp.goto(APP+'?l='+AP); xp.wait_for_timeout(900); g4='만든 사람만 볼 수 있어요' in xp.inner_text('#lc'); XC.close()
+    lp.close(); t.reload(); t.wait_for_timeout(900); d=t.locator('.poll[data-code="%s"] [data-act=del]'%AP); d.click(); t.wait_for_timeout(150); d.click(); t.wait_for_timeout(1200); g5=dbget('polls/'+AP) is None and dbget('apply/'+AP) is None and getc('ainfo/'+AP,'__admin') is None
+    check('마감 · 신청 정보 모두 지우기(순서는 남음) · 다른 선생님은 명단 못 봄 · 지우면 신청 정보까지 모두 사라짐', g1 and g2 and g3 and g4 and g5, '%s %s %s %s %s'%(g1,g2,g3,g4,g5))
+    for pg in [f1]+ps13: pg.context.close()
     # ===== 붙여 넣어 만들기 =====
     t.reload(); t.wait_for_timeout(800); qn=lambda i: t.locator('#qs .qb').nth(i)
     p0=t.locator('#qpw').is_hidden(); t.click('#qpaste'); p0=p0 and t.locator('#qpt').is_visible()
@@ -581,7 +652,7 @@ try:
     t.locator('.poll[data-code="%s"] [data-act=edit]'%MU).click(); t.wait_for_timeout(700); y5=t.input_value('.q-mlx')=='2'; t.click('#mx'); C3.close()
     check('여러 개 고르기 개수 제한: 켜면 개수 고르기가 나옴 · 2개까지로 저장 · 참여자는 3개째를 못 고르고 안내 · 고치기에 그대로', x5 and y0 and y1 and y2 and y3 and y4 and y5, '%s %s %s %s %s %s %s'%(x5,y0,y1,y2,y3,y4,y5))
     d=t.locator('.poll[data-code="%s"] [data-act=del]'%MU); d.click(); d.click(); t.wait_for_timeout(1000)
-    t.click('#hhelp'); t.wait_for_timeout(300); h1=t.locator('#sheet .sheet').is_visible() and '골든벨' in t.inner_text('#sheet') and '홈 화면에 추가' in t.inner_text('#sheet') and '100개까지' in t.inner_text('#sheet') and t.locator('#sheet section').count()==7
+    t.click('#hhelp'); t.wait_for_timeout(300); h1=t.locator('#sheet .sheet').is_visible() and '골든벨' in t.inner_text('#sheet') and '홈 화면에 추가' in t.inner_text('#sheet') and '100개까지' in t.inner_text('#sheet') and t.locator('#sheet section').count()==8 and '신청 받기' in t.inner_text('#sheet')
     t.keyboard.press('Escape'); t.wait_for_timeout(200); h2=t.locator('#sheet').is_hidden(); t.click('#hhelp'); t.locator('#sheet .btn.main').click(); h3=t.locator('#sheet').is_hidden()
     man=json.loads(urllib.request.urlopen(APP.rsplit('/',1)[0]+'/manifest.webmanifest').read()); swok=urllib.request.urlopen(APP.rsplit('/',1)[0]+'/sw.js').status==200
     check('사용 안내: 오른쪽 위 단추로 열고 Esc·확인으로 닫힘 · 앱 설치용 manifest·아이콘·서비스 워커 있음', h1 and h2 and h3 and t.locator('link[rel=manifest]').count()==1 and man['short_name']=='헤아림' and man['display']=='standalone' and any(i['sizes']=='512x512' for i in man['icons']) and swok and t.locator('#hinst').is_hidden())

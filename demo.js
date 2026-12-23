@@ -14,7 +14,7 @@
   (function seed(){
     var at = 0; try { at = Number(LS.getItem(AT_KEY)) || 0; } catch (e) {}
     try { if (LS.getItem(KEY) && Date.now() - at < 12 * 3600 * 1000) { load(); return; } } catch (e) {}
-    var d = Date.now() - SEED_AT;
+    var d = Date.now() - SEED_AT - 60000;   // 지어낸 자료는 1분 전 것으로 — 방금 만든 것이 목록 맨 위에 오게
     var shift = function(v){ return typeof v === 'number' && v > 1.5e12 && v < 3e12 ? v + d : Array.isArray(v) ? v.map(shift) : (v && typeof v === 'object' ? Object.keys(v).reduce(function(o, k){ o[k] = shift(v[k]); return o; }, {}) : v); };
     DB = shift(SEED);
     try { Object.keys(LS).forEach(function(k){ if (k.indexOf(PFX) === 0) LS.removeItem(k); }); LS.setItem(AT_KEY, String(Date.now())); } catch (e) {}
@@ -66,8 +66,32 @@
     }
     return false;
   }
+  // 신청 받기(3.1.0): 자리와 신청 정보를 한 번에 쓰므로 쓰기 전(DB)과 쓴 뒤(nd)를 함께 봄
+  function atIn(d, path){ for (var i = 0; i < path.length; i++) { if (!isObj(d) || !(path[i] in d)) return null; d = d[path[i]]; } return d; }
+  function apAllowed(path, val, auth, nd){
+    if (path.length < 2) return false;
+    var pid = path[1], m = get(['polls', pid, 'meta']) || {}, owner = !!auth && m.owner === auth, k;
+    if (path.length === 2) return owner && val == null;
+    if (path[0] === 'apply') {
+      if (path[2] === 'open') return owner && path.length === 3;
+      if (path[2] !== 's' || path.length < 4) return false;
+      k = path[3];
+      if (path.length === 4) return get(path) == null && isObj(val) && m.type === 'apply' && m.open === true && get(['apply', pid, 'open', k]) === true && atIn(nd, ['ainfo', pid, k]) != null;
+      return path.length === 5 && path[4] === 'x' && (owner || (get(path) == null && val === true && get(['ainfo', pid, k, 'pw']) != null && atIn(nd, ['ainfo', pid, k, 'c']) === get(['ainfo', pid, k, 'pw'])));
+    }
+    k = path[2];
+    if (path.length === 3) return (owner && val == null) || (isObj(val) && !!val.org && !!val.pos && !!val.name && !!val.pw && get(path) == null && get(['apply', pid, 's', k]) == null && atIn(nd, ['apply', pid, 's', k]) != null);
+    return path.length === 4 && (owner || (path[3] === 'c' && get(path) == null && val != null && val === get(['ainfo', pid, k, 'pw'])));
+  }
+  function multi(ups, auth){
+    load(); var ks = Object.keys(ups), v = {}, old = clone(DB), nd; ks.forEach(function(k){ v[k] = sv(ups[k]); put(split(k), v[k]); });
+    nd = DB; DB = old || {};
+    if (!ks.every(function(k){ var p = split(k); return (p[0] === 'apply' || p[0] === 'ainfo') && apAllowed(p, v[k], auth, nd); })) { var e = new Error('PERMISSION_DENIED'); e.code = 'PERMISSION_DENIED'; throw e; }
+    DB = nd; save(); notify(); return clone(v);
+  }
   function canRead(path, auth){
     var m;
+    if (path[0] === 'ainfo') { m = path.length >= 2 ? get(['polls', path[1], 'meta']) : null; if (!(auth && m != null && m.owner === auth)) return false; }
     if (path[0] === 'users' && (path.length < 2 || auth !== path[1])) return false;
     if (path.length === 1 && path[0] === 'polls') return false;
     if (path[0] === 'skeys' || (path[0] === 'scores' && path.length < 3)) { m = path.length >= 2 ? get(['polls', path[1], 'meta']) : null; if (!(path[0] === 'skeys' && auth && m != null && m.owner === auth) && !(path[0] === 'scores' && path.length >= 3)) return false; }
@@ -77,7 +101,7 @@
   var split = function(p){ return String(p || '').split('/').filter(Boolean); };
   var clone = function(v){ return v == null ? null : JSON.parse(JSON.stringify(v)); };
   function read(path, auth){ load(); if (!canRead(path, auth)) { var e = new Error('PERMISSION_DENIED'); e.code = 'PERMISSION_DENIED'; throw e; } return clone(get(path)); }
-  function write(path, val, auth){ load(); val = sv(val); if (!allowed(path, val, auth)) { var e = new Error('PERMISSION_DENIED'); e.code = 'PERMISSION_DENIED'; throw e; } put(path, val); save(); notify(); return clone(val); }
+  function write(path, val, auth){ if (path[0] === 'apply' || path[0] === 'ainfo') { var one = {}; one[path.join('/')] = val; return multi(one, auth); } load(); val = sv(val); if (!allowed(path, val, auth)) { var e = new Error('PERMISSION_DENIED'); e.code = 'PERMISSION_DENIED'; throw e; } put(path, val); save(); notify(); return clone(val); }
   /* ---- 참여 화면이 쓰는 주소 읽고 쓰기(fetch) ---- */
   var realFetch = window.fetch.bind(window);
   window.fetch = function(input, opt){
@@ -86,7 +110,7 @@
     var rest = u.slice(URL0.length).split('?')[0].replace(/\.json$/, ''), path = split(rest), m = ((opt && opt.method) || 'GET').toUpperCase();
     return new Promise(function(ok){ setTimeout(function(){
       var status = 200, body;
-      try { body = m === 'GET' ? read(path, '') : write(path, m === 'DELETE' ? null : JSON.parse(opt.body || 'null'), ''); }
+      try { body = m === 'GET' ? read(path, '') : m === 'PATCH' && !path.length ? multi(JSON.parse(opt.body || '{}'), '') : write(path, m === 'DELETE' ? null : JSON.parse(opt.body || 'null'), ''); }
       catch (e) { status = 401; body = { error: 'Permission denied' }; }
       ok(new Response(JSON.stringify(body), { status: status, headers: { 'Content-Type': 'application/json' } }));
     }, 60); });
