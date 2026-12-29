@@ -320,9 +320,9 @@
     .p-chips { display: flex; gap: 8px; margin: 0 0 14px; }
     /* 설문 카드 */
     body.home .poll { position: relative; border-color: var(--line); border-radius: 18px; padding: 14px 14px 14px 16px; }
-    .poll .hd { position: relative; padding-right: 92px; min-height: 52px; } .poll h3 { line-height: 1.4; }
-    .poll .hd > p { margin-bottom: 12px !important; }
-    .poll .go { position: absolute; inset: 0; width: 100%; border: 0; background: none; display: flex; align-items: center; justify-content: flex-end; gap: 1px; padding: 0 0 10px; font-size: 13px; color: var(--ink-2); }
+    .poll .hd { position: relative; padding: 0 92px 12px 0; } .poll h3 { line-height: 1.4; }
+    .poll .hd > p { margin: 0 !important; }
+    .poll .go { position: absolute; inset: 0; width: 100%; border: 0; background: none; display: flex; align-items: center; justify-content: flex-end; gap: 1px; padding: 0 0 12px; font-size: 13px; color: var(--ink-2); }
     .poll .go b { font-size: 25px; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
     .poll .go::after { content: ''; width: 9px; height: 9px; margin: 0 4px 0 7px; border: solid var(--brand-dark); border-width: 2.4px 2.4px 0 0; transform: rotate(45deg); }
     .poll .qlist { display: none; }
@@ -392,7 +392,7 @@
    신청 받기: ?l=설문번호 (만든 사람만 보는 명단)
          apply/{번호}/open/{n001} = 받을 자리, apply/{번호}/s/{n001} = { k: 확인표, at, w: 예비로 신청, x: 빠짐 } — 누구나 읽음(이름 없음)
          ainfo/{번호}/{n001} = { org, pos, name, tel, pw, at, done } — 만든 사람만 읽음. 자리와 정보는 한 번에 함께 저장됨 */
-const VERSION = '3.2.0';
+const VERSION = '3.2.1';
 const MAX_POLLS = 100;   // 한 사람이 만들어 둘 수 있는 설문 수 (무료 저장 공간을 함께 쓰므로)
 const CFG = window.HEARIM_CONFIG || null;
 const FB_SDK = 'https://www.gstatic.com/firebasejs/10.14.1';
