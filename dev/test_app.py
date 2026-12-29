@@ -458,6 +458,7 @@ try:
     lp.click('#lmo'); lp.wait_for_timeout(800); m3=len(dbget('apply/%s/open'%AP))==13 and lp.locator('#lmo').count()==0
     late=fullp[0]; late.reload(); late.wait_for_selector('#aps'); m4='예비 4번' in late.inner_text('#jc'); ap_fill(late,99,'010-9999-0000'); late.click('#aps'); late.wait_for_selector('.ap-big'); m4=m4 and '예비 4번이에요' in late.inner_text('#jc')
     check('빠짐·되돌리기 · 빠진 만큼 더 받기 → 새로 온 사람은 맨 뒤 예비로', m1 and m2 and m3 and m4, '%s %s %s %s'%(m1,m2,m3,m4))
+    lp.wait_for_function("document.querySelectorAll('.ap-r').length===13",timeout=5000); lp.wait_for_timeout(600)   # 마지막 신청이 명단에 올라온 뒤에
     with lp.expect_download() as dl: lp.click('#lcs')
     cs=open(dl.value.path(),encoding='utf-8-sig').read(); lp.click('#lcp'); lp.wait_for_timeout(200); tsv=lp.evaluate('navigator.clipboard.readText()')
     m5=cs.startswith('"순서","소속","직위","이름","전화번호","신청한 때"') and cs.count('\n')==14 and '010-9999-0000' in cs and tsv.count('\n')==13 and '확정 1\t햇살초등학교\t교사' in tsv

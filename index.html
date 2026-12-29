@@ -299,6 +299,83 @@
   body.board.show .b-exit:hover, body.board.show .b-exit:focus-visible { opacity: 1; }
   @media (max-width: 820px) { .b-main, body.board.show .b-main { grid-template-columns: 1fr; } .b-join { max-width: 300px; margin: 0 auto; } }
   @media (prefers-reduced-motion: reduce) { .bar .fill { transition: none; } }
+  /* ===== 휴대폰 화면 (폭 600px 이하): 아래 메뉴 다섯 칸. .ph 는 휴대폰에서만, .pc 는 넓은 화면에서만 보임 ===== */
+  .acts, .q-top { display: contents; }
+  @media (min-width: 601px) { .ph { display: none !important; } }
+  body.home:not(.in) .ph-in { display: none !important; }
+  @media (max-width: 600px) {
+    .pc { display: none !important; }
+    body.home.in .wrap { padding: 16px 16px calc(118px + env(safe-area-inset-bottom, 0px)); }
+    body.home.in[data-tab=mine] .pn:not(.pn-mine), body.home.in[data-tab=apply] .pn:not(.pn-apply), body.home.in[data-tab=make] .pn:not(.pn-make),
+    body.home.in[data-tab=res] .pn:not(.pn-res), body.home.in[data-tab=set] .pn:not(.pn-set), body.home.in[data-tab=join] .pn:not(.pn-join), body.home.in[data-tab=send] .pn:not(.pn-send) { display: none !important; }
+    body.home.in .h-mine, body.home.in .h-make { background: none; border: 0; padding: 0; margin: 0; }
+    body.home.in .top { margin-bottom: 8px; } body.home.in #hinst { display: none; }
+    .p-h { margin: 0 0 12px; font-size: 27px; font-weight: 900; letter-spacing: -.02em; line-height: 1.25; }
+    .p-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -6px 0 4px; padding: 0 8px 0 0; border: 0; background: none; font-weight: 700; color: var(--ink); }
+    .p-back::before { content: ''; width: 9px; height: 9px; margin: 0 5px 0 4px; border: solid currentColor; border-width: 0 0 2.4px 2.4px; transform: rotate(45deg); }
+    .p-sum { display: grid; grid-template-columns: 1fr 1fr; padding: 14px 0; text-align: center; }
+    .p-sum div + div { border-left: 1px solid var(--line); }
+    .p-sum b { display: block; font-size: 38px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; } .p-sum div:first-child b { color: var(--brand-dark); }
+    .p-sum span { font-size: 13px; color: var(--ink-2); }
+    .p-chips { display: flex; gap: 8px; margin: 0 0 14px; }
+    /* 설문 카드 */
+    body.home .poll { position: relative; border-color: var(--line); border-radius: 18px; padding: 14px 14px 14px 16px; }
+    .poll .hd { position: relative; padding-right: 92px; min-height: 52px; } .poll h3 { line-height: 1.4; }
+    .poll .hd > p { margin-bottom: 12px !important; }
+    .poll .go { position: absolute; inset: 0; width: 100%; border: 0; background: none; display: flex; align-items: center; justify-content: flex-end; gap: 1px; padding: 0 0 10px; font-size: 13px; color: var(--ink-2); }
+    .poll .go b { font-size: 25px; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .poll .go::after { content: ''; width: 9px; height: 9px; margin: 0 4px 0 7px; border: solid var(--brand-dark); border-width: 2.4px 2.4px 0 0; transform: rotate(45deg); }
+    .poll .qlist { display: none; }
+    .poll > .row { flex-wrap: nowrap; } .poll > .row > .btn { flex: 1 1 0; min-height: 46px; padding: 6px 8px; border-radius: 13px; font-size: 15px; }
+    .poll > .row > .btn.main { background: var(--brand-dark); border-color: var(--brand-dark); }
+    .poll > .row > .p-more { flex: 0 0 46px; padding: 0; }
+    .p-more i, .p-more i::before, .p-more i::after { width: 4.5px; height: 4.5px; border-radius: 50%; background: var(--ink); } .p-more i { position: relative; display: block; } .p-more i::before, .p-more i::after { content: ''; position: absolute; left: -8px; top: 0; } .p-more i::after { left: 8px; }
+    .acts { display: none; }
+    .acts.on { position: fixed; left: 0; right: 0; bottom: 0; z-index: 46; display: flex; flex-direction: column; background: #fff; border-radius: 24px 24px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px)); }
+    .acts .p-at { padding: 0 8px 10px; font-weight: 700; font-size: 17px; }
+    .acts .btn { justify-content: flex-start; min-height: 52px; width: 100%; padding: 0 8px; border: 0; border-top: 1px solid var(--line-2); border-radius: 0; background: none; font-size: 16px; }
+    .acts .btn.danger.armed { background: var(--warn); border-radius: 12px; }
+    .acts .btn.p-x { justify-content: center; margin-top: 8px; border: 0; border-radius: 14px; background: var(--line-2); }
+    #scrim { position: fixed; inset: 0; z-index: 45; background: rgba(20, 30, 38, .5); }
+    /* 아래 메뉴 */
+    .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: start; background: #fff; border-top: 1px solid var(--line); padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px)); }
+    .tabbar button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0 4px; padding: 7px 0 6px; border: 0; border-radius: 14px; background: none; color: #5B6670; font-size: 12px; font-weight: 700; line-height: 1.4; }
+    .tabbar svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .tabbar button[aria-current=page] { background: var(--brand-tint); color: var(--brand-dark); } .tabbar button[aria-current=page] svg { stroke-width: 2.3; }
+    .tabbar .t-make { justify-self: center; justify-content: center; width: 68px; height: 68px; margin: -30px 0 0; padding: 0; gap: 0; border-radius: 50%; border: 4px solid var(--bg); background: var(--brand-dark); color: #fff; }
+    .tabbar .t-make[aria-current=page] { background: var(--brand-dark); color: #fff; border-color: var(--accent); }
+    .t-n { position: absolute; top: 1px; right: 8px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: var(--warn); color: #fff; font-size: 12px; line-height: 19px; text-align: center; }
+    .mfoot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; display: flex; gap: 8px; background: #fff; border-top: 1px solid var(--line); padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
+    .mfoot .btn { flex: 1; min-height: 54px; border-radius: 14px; font-size: 17px; } .mfoot .btn.main { flex: 2; background: var(--brand-dark); border-color: var(--brand-dark); }
+    /* 만들기: 고르기 → 1 질문 → 2 방식 */
+    body.home.in #mk { display: flex; flex-direction: column; } #mk > * { flex: none; min-width: 0; }
+    body.home.in[data-step="0"] #mk > :not(#mpick), body.home.in[data-step="1"] #mk > .s2, body.home.in[data-step="2"] #mk > .s1, body.home.in:not([data-step="0"]) #mpick { display: none !important; }
+    #mk > .mhd, #mk > #me { order: -3; } #mk > #mqzw { order: -2; margin-bottom: 4px; }
+    .steps { display: flex; gap: 6px; margin: 0 0 12px; } .steps span { flex: 1; padding-bottom: 7px; border-bottom: 4px solid #DAD5CB; text-align: center; font-size: 14px; font-weight: 700; color: #5B6670; }
+    .steps span.on { border-color: var(--brand-dark); color: var(--brand-dark); }
+    .mp { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 92px; margin: 0 0 12px; padding: 14px 16px; text-align: left; border: 1px solid var(--line); border-radius: 20px; background: #fff; }
+    .mp svg { flex: none; width: 60px; height: 60px; padding: 13px; border-radius: 16px; background: var(--brand-tint); fill: none; stroke: var(--brand-dark); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .mp span { flex: 1; font-size: 14px; color: var(--ink-2); line-height: 1.45; } .mp b { display: block; font-size: 19px; font-weight: 900; color: var(--ink); }
+    .mp::after { content: ''; flex: none; width: 9px; height: 9px; border: solid #5B6670; border-width: 2.4px 2.4px 0 0; transform: rotate(45deg); }
+    .mp.dash { min-height: 58px; border: 2px dashed var(--brand); background: none; } .mp.dash b { font-size: 17px; font-weight: 700; color: var(--brand-dark); }
+    .qb-h { flex-wrap: wrap; } .qb-t { display: none !important; } .q-fd { display: none !important; }
+    .qb.fold > :not(.qb-h), .qb.fold .q-mv, .qb.fold .q-del { display: none !important; }
+    .qb.fold .qb-h { flex-wrap: nowrap; margin: 0; } .qb.fold .q-fd { display: inline-flex !important; white-space: nowrap; flex: none; } .qb.fold .qb-t { display: block !important; flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #mk > select, #mk .s1 select, #mk .s2 select { width: 100%; max-width: 100% !important; min-height: 48px; }
+    /* 고르는 칸 · 결과 · 신청 */
+    .p-sel { width: 100%; min-height: 54px; margin: 0 0 14px; font-weight: 700; border-radius: 18px; text-overflow: ellipsis; }
+    .p-cnt { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; font-weight: 700; } .p-cnt b { font-size: 38px; font-weight: 900; line-height: 1.1; color: var(--brand-dark); font-variant-numeric: tabular-nums; }
+    .p-res { padding: 18px 16px; } .p-res h2 { margin: 2px 0 14px; font-size: 20px; line-height: 1.35; font-weight: 900; } .p-res .no { font-size: 13px; font-weight: 700; color: var(--brand-dark); }
+    .p-res .bar.lead .fill { background: var(--brand-dark); } .p-two { display: flex; gap: 8px; margin-top: 10px; } .p-two .btn { flex: 1 1 0; min-height: 48px; padding: 6px 8px; border-radius: 13px; }
+    .p-two .btn.main { background: var(--brand-dark); border-color: var(--brand-dark); }
+    .pn-apply > .card { padding: 16px; } .pn-apply h1 { display: none; }
+    #lrows { display: flex; flex-direction: column; } #lrows .ap-r.call { order: -1; margin-bottom: 8px; }
+    #lrows[data-v=ok] .ap-r.v-w, #lrows[data-v=ok] .ap-r.v-x, #lrows[data-v=w] .ap-r.v-ok:not(.call), #lrows[data-v=w] .ap-r.v-x, #lrows[data-v=x] .ap-r.v-ok:not(.call), #lrows[data-v=x] .ap-r.v-w { display: none; }
+    .p-set { padding: 0 16px; } .p-set button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 60px; padding: 0; border: 0; background: none; font-size: 17px; font-weight: 700; color: var(--ink); } .p-set button + button { border-top: 1px solid var(--line-2); }
+    .p-set button::after { content: ''; width: 9px; height: 9px; margin-right: 4px; border: solid #5B6670; border-width: 2.4px 2.4px 0 0; transform: rotate(45deg); } .p-set #plo::after { content: '로그아웃'; width: auto; height: auto; margin: 0; border: 0; transform: none; font-size: 15px; color: var(--brand-dark); }
+    .p-qr { text-align: center; padding: 22px; } .p-qr svg { display: block; width: min(250px, 100%); height: auto; margin: 0 auto 12px; } .p-qr .code { font-size: 34px; line-height: 1.2; }
+    .p-wide { width: 100%; min-height: 54px; margin-bottom: 10px; border-radius: 14px; font-size: 17px; } .p-wide.main { background: var(--brand-dark); border-color: var(--brand-dark); }
+  }
 </style>
 </head>
 <body>
@@ -315,7 +392,7 @@
    신청 받기: ?l=설문번호 (만든 사람만 보는 명단)
          apply/{번호}/open/{n001} = 받을 자리, apply/{번호}/s/{n001} = { k: 확인표, at, w: 예비로 신청, x: 빠짐 } — 누구나 읽음(이름 없음)
          ainfo/{번호}/{n001} = { org, pos, name, tel, pw, at, done } — 만든 사람만 읽음. 자리와 정보는 한 번에 함께 저장됨 */
-const VERSION = '3.1.0';
+const VERSION = '3.2.0';
 const MAX_POLLS = 100;   // 한 사람이 만들어 둘 수 있는 설문 수 (무료 저장 공간을 함께 쓰므로)
 const CFG = window.HEARIM_CONFIG || null;
 const FB_SDK = 'https://www.gstatic.com/firebasejs/10.14.1';
@@ -880,44 +957,53 @@ function applyJoin(code, meta, box){
 function pageList(code){
   document.title = '헤아림 · 신청자 명단';
   app.innerHTML = '<div class="top">' + logo + '</div><div class="card" id="lc"><p class="empty">불러오는 중…</p></div>';
-  const box = $('lc'); let db = null, uid = '', meta = null, ap = null, info = null, refs = [], note = '';
-  const R = function(p){ return db.ref(p); }, oops = function(e){ note = '<p class="msg bad">바꾸지 못했어요. (' + esc(e && e.message || e) + ')</p>'; draw(); };
+  const box = $('lc'); let db = null, stop = null;
   loadFb().then(function(fb){
     db = fb.database();
     fb.auth().onAuthStateChanged(function(u){
-      refs.forEach(function(r){ r.off(); }); refs = []; uid = u ? u.uid : ''; meta = ap = info = null;
+      if (stop) stop(); stop = null;
       if (!u) { box.innerHTML = '<h1>신청자 명단</h1><p class="hint" style="margin:0 0 12px">신청을 만든 구글 계정으로 로그인하면 볼 수 있어요.</p><button type="button" class="btn main" id="llg">구글로 로그인</button>'; $('llg').addEventListener('click', function(){ fb.auth().signInWithPopup(new fb.auth.GoogleAuthProvider()).catch(function(){}); }); return; }
-      R('polls/' + code + '/meta').once('value').then(function(s){
-        const m = s.val();
-        if (!isApply(m)) { box.innerHTML = '<p class="msg bad">신청 받기를 찾지 못했어요.</p>'; return; }
-        if (m.owner !== uid) { box.innerHTML = '<p class="msg bad">이 명단은 만든 사람만 볼 수 있어요.</p>'; return; }
-        const w = function(p, f){ const r = R(p); refs.push(r); r.on('value', function(x){ f(x.val()); if (meta) draw(); }); };
-        w('polls/' + code + '/meta', function(v){ meta = v; }); w('apply/' + code, function(v){ ap = v; }); w('ainfo/' + code, function(v){ info = v || {}; });
-      }).catch(function(){ box.innerHTML = '<p class="msg bad">불러오지 못했어요. 새로고침해 주세요.</p>'; });
+      stop = listView(box, code, db, u.uid);
     });
   }).catch(function(e){ box.innerHTML = '<p class="msg bad">' + esc(e.message) + '</p>'; });
+}
+// 명단 그리기. onCall 은 연락할 사람 수를 알려 줌(휴대폰 메뉴의 숫자). 돌려주는 함수를 부르면 지켜보기를 멈춤
+function listView(box, code, db, uid, onCall){
+  let meta = null, ap = null, info = null, refs = [], note = '', view = 'ok', dead = false;
+  const R = function(p){ return db.ref(p); }, oops = function(e){ note = '<p class="msg bad">바꾸지 못했어요. (' + esc(e && e.message || e) + ')</p>'; draw(); };
+  R('polls/' + code + '/meta').once('value').then(function(s){
+    if (dead) return;
+    const m = s.val();
+    if (!isApply(m)) { box.innerHTML = '<p class="msg bad">신청 받기를 찾지 못했어요.</p>'; return; }
+    if (m.owner !== uid) { box.innerHTML = '<p class="msg bad">이 명단은 만든 사람만 볼 수 있어요.</p>'; return; }
+    const w = function(p, f){ const r = R(p); refs.push(r); r.on('value', function(x){ f(x.val()); if (meta) draw(); }); };
+    w('polls/' + code + '/meta', function(v){ meta = v; }); w('apply/' + code, function(v){ ap = v; }); w('ainfo/' + code, function(v){ info = v || {}; });
+  }).catch(function(){ box.innerHTML = '<p class="msg bad">불러오지 못했어요. 새로고침해 주세요.</p>'; });
   const stName = function(r){ return r.x ? '빠짐' : r.ok ? '확정 ' + r.rank : '예비 ' + r.wn; };
   const when = function(at){ return at ? new Date(at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) : ''; };
   function draw(){
-    if (!isApply(meta) || !info) return;
+    if (dead || !isApply(meta) || !info) return;
     const st = apState(meta, ap), I = info, has = Object.keys(I).length, tels = Object.keys(I).filter(function(k){ return I[k] && I[k].tel; }).length;
     // 예비로 신청했는데 앞이 비어 확정으로 올라온 사람 = 연락할 사람
     const call = st.rows.filter(function(r){ return !r.x && r.w && r.ok && I[r.key] && !I[r.key].done; }), more = Math.max(0, st.cap + st.wl + st.out - st.total);
+    if (onCall) onCall(call.length);
     const dup = {}; st.rows.forEach(function(r){ const v = I[r.key]; if (v && !r.x) { const k = (v.org + '|' + v.name).replace(/\s/g, ''); dup[k] = (dup[k] || 0) + 1; } });
     const msgOf = function(v){ return '안녕하세요, ' + v.name + '님. 「' + meta.q + '」에 예비로 신청해 주셨는데, 자리가 나서 연락드립니다. 참여하실 수 있는지 답장 부탁드립니다.'; };
     box.innerHTML = '<h1 style="margin-bottom:4px">' + esc(meta.q) + '</h1><p class="hint" style="margin:0 0 10px"><span class="tag' + (meta.open === false ? ' off' : '') + '">' + (meta.open === false ? '마감' : st.free.length ? '받는 중' : '다 받음') + '</span> 번호 <span class="code">' + esc(code) + '</span></p>' +
       '<div class="ap-cnt"><span>확정 <b>' + n(st.ok) + '</b> / ' + n(st.cap) + '명</span><span>예비 <b>' + n(st.wait) + '</b> / ' + n(st.wl) + '명</span>' + (st.out ? '<span>빠짐 <b>' + n(st.out) + '</b>명</span>' : '') + '</div>' +
       '<p class="hint" style="margin:0 0 12px">이름과 연락처가 보이는 화면이에요. 큰 화면에는 띄우지 마세요.</p>' + note +
       (call.length ? '<p class="msg"><b>자리가 난 예비 ' + n(call.length) + '명에게 연락해 주세요.</b> 연락을 마치면 연락 마침을 눌러 주세요.' + (meta.tel === 'wait' ? ' 그때 전화번호가 바로 지워져요.' : '') + '</p>' : '') +
-      '<div class="row"><button type="button" class="btn sm" id="lcp">명단 복사</button><button type="button" class="btn sm" id="lcs">엑셀로 내려받기</button><button type="button" class="btn sm" id="lop">' + (meta.open === false ? '다시 받기' : '마감하기') + '</button>' + (more ? '<button type="button" class="btn sm" id="lmo">빠진 만큼 ' + n(more) + '명 더 받기</button>' : '') + '</div><div id="lrows" style="margin-top:14px">' +
+      '<div class="row"><button type="button" class="btn sm" id="lcp">명단 복사</button><button type="button" class="btn sm" id="lcs">엑셀로 내려받기</button><button type="button" class="btn sm" id="lop">' + (meta.open === false ? '다시 받기' : '마감하기') + '</button>' + (more ? '<button type="button" class="btn sm" id="lmo">빠진 만큼 ' + n(more) + '명 더 받기</button>' : '') + '</div>' +
+      (st.rows.length ? '<div class="ph p-chips" style="margin:14px 0 0">' + [['ok', '확정 ' + n(st.ok)], ['w', '예비 ' + n(st.wait)]].concat(st.out ? [['x', '빠짐 ' + n(st.out)]] : []).map(function(x){ return '<button type="button" class="tab' + (view === x[0] ? ' on' : '') + '" data-v="' + x[0] + '" aria-pressed="' + (view === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' : '') + '<div id="lrows" data-v="' + view + '" style="margin-top:14px">' +
       (st.rows.length ? st.rows.map(function(r){
         const v = I[r.key], c = call.indexOf(r) >= 0, d = v && !r.x && dup[(v.org + '|' + v.name).replace(/\s/g, '')] > 1;
-        return '<div class="ap-r' + (r.x ? ' x' : '') + (c ? ' call' : '') + '" data-n="' + r.key + '"><span class="st' + (!r.x && !r.ok ? ' w' : '') + '">' + stName(r) + '</span><span class="who2">' + (v ? '<b>' + esc(v.name) + '</b> ' + esc(v.pos) + (d ? ' <span class="tag off">같은 이름 있음</span>' : '') + '<small>' + esc(v.org) + (v.tel ? ' · <a href="tel:' + esc(v.tel.replace(/\D/g, '')) + '">' + esc(v.tel) + '</a>' : '') + ' · ' + esc(when(r.at)) + (r.x && v.c ? ' · 스스로 취소' : '') + (v.done && !r.x ? ' · 연락 마침' : '') + '</small>' : '<span class="hint">정보를 지웠어요</span>') + '</span><span class="act">' +
-          (c ? (v.tel ? '<a class="btn sm" href="sms:' + esc(v.tel.replace(/\D/g, '')) + '?body=' + encodeURIComponent(msgOf(v)) + '">문자 쓰기</a>' : '') + '<button type="button" class="btn sm" data-a="msg">연락할 글 복사</button><button type="button" class="btn main sm" data-a="done">연락 마침</button>' : '') +
+        return '<div class="ap-r' + (r.x ? ' x' : '') + (c ? ' call' : '') + (r.x ? ' v-x' : r.ok ? ' v-ok' : ' v-w') + '" data-n="' + r.key + '"><span class="st' + (!r.x && !r.ok ? ' w' : '') + '">' + stName(r) + '</span><span class="who2">' + (v ? '<b>' + esc(v.name) + '</b> ' + esc(v.pos) + (d ? ' <span class="tag off">같은 이름 있음</span>' : '') + '<small>' + esc(v.org) + (v.tel ? ' · <a href="tel:' + esc(v.tel.replace(/\D/g, '')) + '">' + esc(v.tel) + '</a>' : '') + ' · ' + esc(when(r.at)) + (r.x && v.c ? ' · 스스로 취소' : '') + (v.done && !r.x ? ' · 연락 마침' : '') + '</small>' : '<span class="hint">정보를 지웠어요</span>') + '</span><span class="act">' +
+          (c ? (v.tel ? '<a class="btn sm ph" href="tel:' + esc(v.tel.replace(/\D/g, '')) + '">전화 걸기</a><a class="btn sm" href="sms:' + esc(v.tel.replace(/\D/g, '')) + '?body=' + encodeURIComponent(msgOf(v)) + '">문자 쓰기</a>' : '') + '<button type="button" class="btn sm" data-a="msg">연락할 글 복사</button><button type="button" class="btn main sm" data-a="done">연락 마침</button>' : '') +
           (r.x ? '<button type="button" class="btn sm" data-a="back">되돌리기</button>' : '<button type="button" class="btn sm danger" data-a="out">빠짐</button>') + '</span></div>';
       }).join('') : '<p class="empty">아직 신청한 사람이 없어요.</p>') + '</div>' +
       (has ? '<div style="border-top:1px solid var(--line); margin-top:16px; padding-top:14px"><p class="hint" style="margin:0 0 10px">행사가 끝나면 신청 정보를 지워 주세요. 지우면 되돌릴 수 없으니, 명단이 필요하면 먼저 내려받아 주세요. 신청한 사람 수와 순서는 남아요.</p><div class="row">' + (tels ? '<button type="button" class="btn sm danger" id="ltd">전화번호만 모두 지우기</button>' : '') + '<button type="button" class="btn sm danger" id="lpd">신청 정보 모두 지우기</button></div></div>' : '');
     note = '';
+    box.querySelectorAll('.p-chips [data-v]').forEach(function(b){ b.addEventListener('click', function(){ view = b.dataset.v; draw(); }); });
     const act = function(p){ p.catch(oops); };
     $('lop').addEventListener('click', function(){ act(R('polls/' + code + '/meta/open').set(meta.open === false)); });
     if ($('lmo')) $('lmo').addEventListener('click', function(){ const o = {}; for (let i = 1; i <= Math.min(999, st.total + more); i++) o[apKey(i)] = true; act(R('apply/' + code + '/open').set(o)); });
@@ -936,6 +1022,7 @@ function pageList(code){
       if (B('back')) armed(B('back'), '원래 순서로 돌아가요', function(){ act(R('apply/' + code + '/s/' + k + '/x').remove()); });
     });
   }
+  return function(){ dead = true; refs.forEach(function(r){ r.off(); }); refs = []; };
 }
 
 /* ================= 결과 화면 (큰 화면) ================= */
@@ -1150,7 +1237,7 @@ function pageBoard(code){
 const HELP = [
   ['처음 쓰는 분께', ['설문을 만들려면 구글 로그인이 필요해요. 참여하는 사람은 QR이나 설문 번호만 있으면 돼요.', '설문과 퀴즈는 이름이나 연락처를 받지 않아요. 번호를 아는 사람은 누구나 답할 수 있어요.', '무료 공간을 함께 쓰는 앱이에요. 한 사람이 ' + MAX_POLLS + '개까지 만들 수 있으니, 다 쓴 설문은 지워 주세요.']],
   ['설문 만들기', ['질문을 적고 하나 고르기나 적어서 내기를 골라요. 보기는 2~6개예요.', '여러 개 고를 수 있게를 켜면 참여자가 보기를 여러 개 골라요. 2개까지처럼 고를 수 있는 개수를 정할 수도 있어요.', '질문 더하기로 10개까지 한 번에 만들고, 위로·아래로로 순서를 바꿔요.', '적어 둔 질문이 있으면 붙여 넣어 만들기에 한꺼번에 붙여 넣어요. 질문은 1. 2. 번호로, 보기는 - 나 ①로 시작하면 돼요.', '만든 뒤에도 내가 만든 설문의 고치기로 질문을 고치거나 더하고 뺄 수 있어요.']],
-  ['결과 화면 띄우기', ['내가 만든 설문의 결과 화면 열기를 눌러 큰 화면에 띄우고 QR을 보여 주세요.', '그래프 단추나 G 글쇠로 가로 막대, 세로 막대, 원 그래프를 바꿔요.', '발표 모드는 질문·QR·결과만 크게 보여 줘요. 주소를 그대로 발표 자료에 넣어도 돼요.', '질문이 여러 개면 이전·다음, 화살표 글쇠, 발표용 리모컨으로 쪽을 넘겨요.', '화면에 띄우지 않고 결과만 받고 싶으면 결과지를 눌러요. 질문 전체가 한 장에 모이고, 인쇄하거나 PDF로 저장할 수 있어요.']],
+  ['결과 화면 띄우기', ['내가 만든 설문의 결과 화면 열기를 눌러 큰 화면에 띄우고 QR을 보여 주세요.', '휴대폰에서는 아래 결과 칸에서 바로 보고, 큰 화면 열기로 띄워요.', '그래프 단추나 G 글쇠로 가로 막대, 세로 막대, 원 그래프를 바꿔요.', '발표 모드는 질문·QR·결과만 크게 보여 줘요. 주소를 그대로 발표 자료에 넣어도 돼요.', '질문이 여러 개면 이전·다음, 화살표 글쇠, 발표용 리모컨으로 쪽을 넘겨요.', '화면에 띄우지 않고 결과만 받고 싶으면 결과지를 눌러요. 질문 전체가 한 장에 모이고, 인쇄하거나 PDF로 저장할 수 있어요.']],
   ['적어서 내기', ['같은 답이 모이면 글씨가 커지고, 새 답은 빈 곳에 나타나요.', '거친 말은 걸러 두지만 다 걸러지지는 않아요. 결과 화면에서 글자를 누르면 숨겨요.', '확인한 뒤 띄우기를 켜면 내가 띄운 답만 큰 화면에 나와요.']],
   ['퀴즈', ['퀴즈 만들기에서 문제마다 정답을 골라요. 정답은 만든 사람만 볼 수 있어요.', '함께 풀기: 답을 받은 뒤 결과 화면의 정답 보이기(A 글쇠)를 누르면 정답과 정답률이 떠요.', '혼자 풀기: 학생이 번호를 골라 끝까지 풀고, 결과 알려 주기를 누르면 맞은 개수를 각자 확인해요. 큰 화면에는 분포만 나와요.', '번호를 잘못 고른 학생은 번호별 결과에서 그 번호만 풀어 줄 수 있어요.']],
   ['골든벨', ['푸는 방식에서 골든벨을 고르면 선생님과 한 문제씩 풀어요.', '정답을 보이면 틀린 학생은 탈락하고, 쪽을 넘기면 학생 화면도 다음 문제로 넘어가요.', '둘째 문제부터 부활 문제로 정하면 탈락한 학생만 풀고, 맞히면 다시 살아나요.', '퀴즈 처음부터를 누르면 번호와 결과를 지우고 1번 문제로 돌아가요.']],
@@ -1199,24 +1286,146 @@ function armed(btn, text, run){
 /* ================= 첫 화면 · 만들기 ================= */
 function pageHome(){
   document.body.classList.add('home');
-  app.innerHTML = '<div class="top">' + logo + '<div class="top-r"><button type="button" class="helpbtn" id="hinst" hidden><span class="t">앱으로 설치</span></button><button type="button" class="helpbtn" id="hhelp"><span class="q" aria-hidden="true">?</span><span class="t">사용 안내</span></button></div></div><div class="home-grid">' +
-    '<div class="card h-join"><h1>여러분의 생각, 듣고 있어요</h1><p class="hint" style="margin:0 0 14px">QR을 찍고 고르면 결과가 바로 화면에 올라와요. 참여하는 사람은 가입도 설치도 필요 없어요.</p>' +
+  app.innerHTML = '<div class="top pn pn-mine">' + logo + '<div class="top-r"><button type="button" class="helpbtn" id="hinst" hidden><span class="t">앱으로 설치</span></button><button type="button" class="helpbtn" id="hhelp"><span class="q" aria-hidden="true">?</span><span class="t">사용 안내</span></button></div></div><div class="home-grid">' +
+    '<button type="button" class="ph ph-in p-back pn pn-join" id="pjb">설정</button><div class="card h-join pn pn-join"><h1>여러분의 생각, 듣고 있어요</h1><p class="hint" style="margin:0 0 14px">QR을 찍고 고르면 결과가 바로 화면에 올라와요. 참여하는 사람은 가입도 설치도 필요 없어요.</p>' +
     '<label class="f" for="hc" style="margin-top:0">설문 번호로 참여하기</label><div class="row"><input type="text" id="hc" class="code" inputmode="latin" autocapitalize="none" autocomplete="off" maxlength="6" placeholder="예: k7m2pq" style="flex:1; min-width:0; text-transform:lowercase"><button type="button" class="btn main" id="hg">들어가기</button></div><div id="hm"></div></div>' +
-    '<div class="card h-make" id="mk"><h2>설문 만들기</h2><p class="hint">연결하는 중…</p></div>' +
-    '<div class="card h-mine" id="myc" hidden></div></div>' +
-    '<p class="hint" style="text-align:center">헤아림 HearI&#39;m ' + VERSION + ' · 만든 사람 음악적체육인</p><div id="sheet" hidden></div>';
+    '<div class="card h-make pn pn-make" id="mk"><h2>설문 만들기</h2><p class="hint">연결하는 중…</p></div>' +
+    '<div class="card h-mine pn pn-mine" id="myc" hidden></div></div>' +
+    '<div class="ph ph-in pn pn-apply" id="papply"></div><div class="ph ph-in pn pn-res" id="pres"></div><div class="ph ph-in pn pn-send" id="psend"></div>' +
+    '<div class="ph ph-in pn pn-set"><h1 class="p-h">설정</h1><div class="card p-set"><button type="button" id="pj">설문 번호로 참여</button><button type="button" id="phelp">사용 안내</button><button type="button" id="pinst">앱으로 설치</button><button type="button" id="plo">구글 계정</button></div></div>' +
+    '<nav class="ph ph-in tabbar" id="tabbar" aria-label="메뉴"><button type="button" data-t="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>내 설문</button><button type="button" data-t="apply"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3"/></svg>신청<span class="t-n" id="tn" hidden></span></button><button type="button" data-t="make" class="t-make"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>만들기</button><button type="button" data-t="res"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>결과</button><button type="button" data-t="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>설정</button></nav><div class="ph ph-in mfoot" id="mfoot" hidden></div><div class="ph ph-in" id="scrim" hidden></div>' +
+    '<p class="hint pn pn-set" style="text-align:center">헤아림 HearI&#39;m ' + VERSION + ' · 만든 사람 음악적체육인</p><div id="sheet" hidden></div>';
   $('hhelp').addEventListener('click', helpSheet);
   installBtn($('hinst'));
   const go = function(){ const c = $('hc').value.trim().toLowerCase(); if (!CODE_RE.test(c)) { $('hm').innerHTML = '<p class="msg bad">번호는 영어 소문자와 숫자 6자리예요.</p>'; return; } location.href = joinUrl(c); };
   $('hg').addEventListener('click', go); $('hc').addEventListener('keydown', function(e){ if (e.key === 'Enter') go(); });
   const mk = $('mk'); let fb = null, db = null, user = null, form = null, myCount = 0;
+  // ===== 휴대폰 화면: 아래 메뉴로 칸을 바꿔 보여 줌. 넓은 화면에서는 모양이 바뀌지 않음(보이고 숨기는 것은 모두 CSS가 함) =====
+  const isPh = function(){ return !!(window.matchMedia && matchMedia('(max-width: 600px)').matches); };
+  const TABS = ['mine', 'apply', 'make', 'res', 'set', 'join', 'send'];
+  let tab = 'mine', step = 0, G = null, B = {}, flt = 'all', listAt = 0, apStop = null, apCode = '', resRef = null, resG = null, resI = 0, resV = null, resKey = -1, sent = null;
+  const titleOf = function(g){ const m = B[g.codes[0]].meta; return m.q + (g.codes.length > 1 ? ' 외 ' + (g.codes.length - 1) + '개' : ''); };
+  const pick = function(ap){ return (G || []).filter(function(g){ return isApply(B[g.codes[0]].meta) === ap; }); };
+  const closeActs = function(){ $('scrim').hidden = true; document.querySelectorAll('.acts.on').forEach(function(x){ x.classList.remove('on'); }); };
+  const apOff = function(){ if (apStop) apStop(); apStop = null; }, resOff = function(){ if (resRef) resRef.off(); resRef = null; };
+  function setTab(t, how){
+    if (TABS.indexOf(t) < 0) t = 'mine'; const was = tab; closeActs();
+    if (how !== 'pop' && t !== was && isPh()) { try { history[was === 'mine' ? 'pushState' : 'replaceState']({ t: t }, ''); } catch (e) {} }
+    tab = t; document.body.dataset.tab = t;
+    if (t !== 'apply') { apOff(); apCode = ''; } if (t !== 'res') resOff();
+    $('tabbar').querySelectorAll('button').forEach(function(b){ const on = b.dataset.t === t || (t === 'join' && b.dataset.t === 'set') || (t === 'send' && b.dataset.t === 'mine'); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    if (t === 'make' && step && !unsaved() && !eset) step = 0;
+    setStep(step);
+    if (t === 'mine' && was !== 'mine' && G && Date.now() - listAt > 20000) list();
+    if (t === 'apply') drawApTab(); if (t === 'res') drawResTab(); if (t === 'send') drawSend();
+    if (isPh()) window.scrollTo(0, 0);
+  }
+  function setStep(v){
+    step = v; document.body.dataset.step = v; const f = $('mfoot'), on = (tab === 'make' && v > 0) || tab === 'send'; f.hidden = !on; $('tabbar').hidden = on;
+    if (tab === 'make' && v > 0) {
+      f.innerHTML = '<button type="button" class="btn" id="mfb">이전</button><button type="button" class="btn main" id="mfn">' + (v === 1 ? '다음' : esc($('mc').textContent)) + '</button>';
+      document.querySelectorAll('.steps span').forEach(function(x, i){ x.classList.toggle('on', i === v - 1); });
+      $('mbk').textContent = $('mh').textContent; $('mfb').textContent = v === 1 && eset ? '그만두기' : '이전';
+      $('mfb').addEventListener('click', goBack);
+      $('mfn').addEventListener('click', function(){ if (step === 1) { if (kind !== 'apply' && !firstOk()) return; $('mm').innerHTML = ''; setStep(2); window.scrollTo(0, 0); } else $('mc').click(); });
+    }
+  }
+  function goBack(){
+    if (step === 2) { setStep(1); window.scrollTo(0, 0); return; }
+    if (eset) { if (!okToLeave()) return; form.reset(); $('mm').innerHTML = ''; step = 0; setTab('mine'); return; }
+    setStep(0); window.scrollTo(0, 0);
+  }
+  // 다음으로 넘어가기 전에 빈 질문이 있으면 그 질문을 펼쳐서 알려 줌
+  function firstOk(){
+    for (let i = 0; i < Qb.length; i++) { const g = Qb[i].get(), t = !g.q ? '질문을 적어 주세요.' : !g.text && g.opts.length < 2 ? '보기를 2개 넘게 적어 주세요.' : kind === 'quiz' && !g.text && g.ar === '' ? '정답을 골라 주세요.' : '';
+      if (t) { open1(Qb[i]); $('mm').innerHTML = '<p class="msg bad">' + (Qb.length > 1 ? '질문 ' + (i + 1) + ': ' : '') + t + '</p>'; $('mm').scrollIntoView({ block: 'center' }); return false; } }
+    return true;
+  }
+  // 질문은 하나만 펼치고 나머지는 한 줄로 접음
+  function open1(b){ Qb.forEach(function(x){ const f = x !== b; x.el.classList.toggle('fold', f); if (f) x.el.querySelector('.qb-t').textContent = x.get().q || '아직 안 적음'; }); }
+  const selHtml = function(gs, cur, lab){ return '<select class="p-sel" aria-label="' + lab + '">' + gs.map(function(g){ return '<option value="' + g.codes[0] + '"' + (g.codes[0] === cur ? ' selected' : '') + '>' + esc(titleOf(g)) + '</option>'; }).join('') + '</select>'; };
+  const noneHtml = function(t, msg){ return '<h1 class="p-h">' + t + '</h1><div class="card"><p class="empty">' + msg + '</p></div>'; };
+  function badge(){ let k = 0; pick(true).forEach(function(g){ k += g.call || 0; }); $('tn').hidden = !k; $('tn').textContent = k; $('tn').setAttribute('aria-label', '연락할 사람 ' + k + '명'); }
+  function drawApTab(code){
+    const el = $('papply'), gs = pick(true); if (!G) { el.innerHTML = noneHtml('신청', '불러오는 중…'); return; }
+    if (!gs.length) { apOff(); apCode = ''; el.innerHTML = noneHtml('신청', '아직 신청 받기가 없어요. 만들기에서 신청 받기를 골라 보세요.'); return; }
+    code = code || apCode; const g = gs.filter(function(x){ return x.codes[0] === code; })[0] || gs[0];
+    if (apStop && apCode === g.codes[0] && el.querySelector('select')) return;
+    apOff(); apCode = g.codes[0];
+    el.innerHTML = '<h1 class="p-h">신청</h1>' + selHtml(gs, apCode, '볼 신청 고르기') + '<div class="card" id="plc"><p class="empty">불러오는 중…</p></div><button type="button" class="btn main p-wide" id="papq">QR 보내기</button><div class="p-two" style="margin-top:0"><button type="button" class="btn" id="pape">고치기</button><button type="button" class="btn danger" id="papd">지우기</button></div>';
+    el.querySelector('select').addEventListener('change', function(e){ drawApTab(e.target.value); });
+    $('papq').addEventListener('click', function(){ sent = { code: apCode }; setTab('send'); });
+    $('pape').addEventListener('click', function(){ if (okToLeave()) form.fill(g.codes, B); });
+    // 지우기는 목록 카드의 지우기를 그대로 씀(두 번 눌러야 지워지므로 두 번)
+    armed($('papd'), '한 번 더 누르면 지워요', function(){ const d = document.querySelector('#my .poll[data-code="' + g.codes[0] + '"] [data-act=del]'); if (d) { d.click(); if (d.classList.contains('armed')) d.click(); } });
+    apStop = listView($('plc'), apCode, db, user.uid, function(k){ g.call = k; badge(); });
+  }
+  function drawResTab(code){
+    const el = $('pres'), gs = pick(false); if (!G) { el.innerHTML = noneHtml('결과', '불러오는 중…'); return; }
+    if (!gs.length) { resOff(); resG = null; el.innerHTML = noneHtml('결과', '아직 만든 설문이 없어요. 만들기부터 눌러 보세요.'); return; }
+    if (code) resI = 0; else if (resRef && resG) code = resG.codes[0];
+    const g = gs.filter(function(x){ return x.codes[0] === code; })[0] || gs[0]; if (!resG || g.codes.join() !== resG.codes.join()) resI = 0; resG = g;
+    el.innerHTML = '<h1 class="p-h">결과</h1>' + selHtml(gs, g.codes[0], '볼 설문 고르기') + '<div id="prb"></div>';
+    el.querySelector('select').addEventListener('change', function(e){ drawResTab(e.target.value); });
+    resWatch();
+  }
+  function resWatch(){
+    resOff(); resV = null; resKey = -1; const c = resG.codes[resI]; $('prb').innerHTML = '<div class="card"><p class="empty">불러오는 중…</p></div>';
+    resRef = db.ref('polls/' + c); const me = resRef;
+    me.on('value', function(s){ if (me !== resRef) return; resV = s.val(); drawRes(); });
+    db.ref('keys/' + c).once('value').then(function(s){ const v = s.val(); if (me === resRef && v && typeof v.a === 'number') { resKey = v.a; drawRes(); } }).catch(function(){});
+  }
+  // 휴대폰 결과: 선생님 손안에서 보는 것. 번호별 표·골든벨 진행처럼 큰 화면에서 하는 일은 큰 화면 열기로
+  function drawRes(){
+    const el = $('prb'), m = resV && resV.meta, c = resG.codes[resI], nq = resG.codes.length; if (!el || !resV) return;
+    if (!m) { el.innerHTML = '<div class="card"><p class="empty">설문을 찾지 못했어요.</p></div>'; return; }
+    const tx = isText(m), t = tx ? tallyText(m, resV.votes) : tally(m, resV.votes), rev = revOf(m), qz = qzOf(m), op = m.open !== false;
+    el.innerHTML = '<div class="card p-cnt"><span>답한 사람</span><span><b>' + n(t.total) + '</b>명</span></div><div class="card p-res"><div class="no">' + (nq > 1 ? '질문 ' + (resI + 1) + ' / ' + nq + ' · ' : '') + (op ? '받는 중' : m.wait ? '아직 열기 전' : '마감') + '</div><h2>' + esc(m.q) + '</h2>' +
+      (tx ? cloudHtml(t) + (t.flagged.length ? '<p class="hint">확인할 답이 ' + n(t.flagged.length) + '개 있어요. 큰 화면 열기에서 띄울 수 있어요.</p>' : '') : barsHtml(t, rev)) +
+      (nq > 1 ? '<div class="p-two"><button type="button" class="btn" id="prp"' + (resI ? '' : ' disabled') + '>이전 질문</button><button type="button" class="btn main" id="prn"' + (resI < nq - 1 ? '' : ' disabled') + '>다음 질문</button></div>' : '') + '</div>' +
+      (!tx && t.cmts.length ? '<div class="card"><h2>한 줄 의견 ' + n(t.cmts.length) + '개</h2>' + t.cmts.map(function(x){ return '<div class="cmt">' + esc(x.t) + '<small>' + esc(x.lab || '') + '</small></div>'; }).join('') + '</div>' : '') +
+      (qz ? '<p class="hint">' + (qz === 'bell' ? '골든벨 진행은' : '번호별 결과와 채점은') + ' 큰 화면 열기에서 해요.</p>' : '') +
+      '<div class="p-two"><a class="btn" href="' + esc(boardUrl(c)) + '" target="_blank" rel="noopener">큰 화면 열기</a><a class="btn" href="' + esc(reportUrl(resG.codes[0])) + '" target="_blank" rel="noopener">결과지</a></div>' +
+      (qz ? '' : '<div class="p-two">' + (resKey >= 0 || rev >= 0 ? '<button type="button" class="btn" id="pra">' + (rev >= 0 ? '정답 숨기기' : '정답 보이기') + '</button>' : '') + '<button type="button" class="btn" id="pro">' + (op ? '이 질문 마감' : m.wait ? '이 질문 열기' : '다시 받기') + '</button></div>');
+    const mv = function(d){ resI += d; resWatch(); };
+    if ($('prp')) { $('prp').addEventListener('click', function(){ mv(-1); }); $('prn').addEventListener('click', function(){ mv(1); }); }
+    const oops = function(){ el.insertAdjacentHTML('afterbegin', '<p class="msg bad">바꾸지 못했어요. 인터넷을 확인해 주세요.</p>'); };
+    if ($('pra')) $('pra').addEventListener('click', function(){ const x = db.ref('polls/' + c + '/meta/rev'); (rev >= 0 ? x.remove() : x.set(resKey)).catch(oops); });
+    if ($('pro')) $('pro').addEventListener('click', function(){ db.ref('polls/' + c + '/meta/open').set(!op).then(function(){ listAt = 0; if (!op && m.wait) return db.ref('polls/' + c + '/meta/wait').remove(); }).catch(oops); });
+  }
+  function drawSend(){
+    const el = $('psend'), c = sent && sent.code, m = c && B[c] && B[c].meta; if (!m) { setTab('mine'); return; }
+    const ap = isApply(m), u = joinUrl(c);
+    el.innerHTML = (sent.made ? '<p class="msg">' + (ap ? '신청을 받기 시작했어요.' : '만들었어요.') + '</p>' : '') + '<div style="text-align:center"><h1 class="p-h" style="margin-bottom:4px">QR로 보내세요</h1><p style="margin:0 0 14px; color:var(--ink-2)">' + esc(m.q) + '</p></div><div class="card p-qr">' + qrSvg(u) + '<div class="hint">' + (ap ? '신청 번호' : '설문 번호') + '</div><div class="code">' + esc(c) + '</div></div>' +
+      (navigator.share ? '<button type="button" class="btn main p-wide" id="psh">카톡 등으로 보내기</button>' : '') + '<button type="button" class="btn p-wide" id="psc">주소 복사</button>';
+    if ($('psh')) $('psh').addEventListener('click', function(){ navigator.share({ title: '헤아림', text: m.q, url: u }).catch(function(){}); });
+    $('psc').addEventListener('click', function(e){ const b = e.currentTarget, done = function(){ b.textContent = '복사했어요'; setTimeout(function(){ b.textContent = '주소 복사'; }, 1500); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done, function(){ prompt('참여 주소', u); }); else prompt('참여 주소', u); });
+    $('mfoot').innerHTML = '<button type="button" class="btn" id="psb">내 설문</button><button type="button" class="btn main" id="psr">' + (ap ? '신청자 명단' : '결과 보기') + '</button>';
+    $('psb').addEventListener('click', function(){ setTab('mine'); }); $('psr').addEventListener('click', function(){ goRes(c, ap); });
+  }
+  // 고른 설문의 결과(신청이면 명단)로 감
+  function goRes(c, ap){ if (ap) { apOff(); apCode = c; setTab('apply'); } else { resOff(); setTab('res'); drawResTab(c); } }
+  function filter(){
+    const my = $('my'); if (!my || !G) return; let k = 0;
+    my.querySelectorAll('.poll').forEach(function(el){ const g = G[Number(el.dataset.g)], ap = isApply(B[g.codes[0]].meta), hit = !ap && (flt === 'all' || (flt === 'quiz') === !!g.quiz); el.classList.toggle('pc', !hit); if (hit) k++; });
+    const gs = pick(false); $('ps1').textContent = gs.filter(function(g){ return g.codes.some(function(c){ return B[c].meta.open !== false; }); }).length; $('ps2').textContent = gs.length;
+    $('pfl').querySelectorAll('button').forEach(function(b){ const on = b.dataset.f === flt; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    $('pnone').hidden = k > 0 || !G.length; badge();
+  }
+  $('tabbar').querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){ if (b.dataset.t === 'make' && tab === 'make') return; setTab(b.dataset.t); }); });
+  $('scrim').addEventListener('click', closeActs);
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeActs(); });
+  $('pj').addEventListener('click', function(){ setTab('join'); }); $('pjb').addEventListener('click', function(){ setTab('set'); });
+  $('phelp').addEventListener('click', helpSheet); $('pinst').addEventListener('click', function(){ $('hinst').click(); }); $('plo').addEventListener('click', function(){ if ($('lo')) $('lo').click(); });
+  if ((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone) $('pinst').hidden = true;
+  window.addEventListener('popstate', function(e){ if (user) setTab(e.state && e.state.t || 'mine', 'pop'); });
   loadFb().then(function(f){
     fb = f; db = f.database();
     f.auth().onAuthStateChanged(function(u){ user = u; if (u) maker(); else login(); });
   }).catch(function(e){ mk.innerHTML = '<h2>설문 만들기</h2><p class="msg bad">' + esc(e.message) + '</p>'; });
 
   function login(){
-    $('myc').hidden = true; $('myc').innerHTML = '';
+    $('myc').hidden = true; $('myc').innerHTML = ''; apOff(); resOff(); G = null; B = {}; resG = null; apCode = ''; tab = 'mine'; step = 0; document.body.classList.remove('in'); $('mfoot').hidden = true;
     mk.innerHTML = '<h2>설문 만들기</h2><p class="hint" style="margin:0 0 12px">만든 설문을 다시 찾을 수 있게 구글 계정으로 로그인해요. 참여하는 사람은 로그인하지 않아요.</p><button type="button" class="btn main" id="lg">구글로 로그인</button><div id="lm"></div>';
     $('lg').addEventListener('click', function(){
       fb.auth().signInWithPopup(new fb.auth.GoogleAuthProvider()).catch(function(e){ $('lm').innerHTML = '<p class="msg bad">로그인하지 못했어요. (' + esc(e && e.message || e) + ')</p>'; });
@@ -1237,7 +1446,7 @@ function pageHome(){
   function addQ(d){
     d = d || {}; const id = ++quid, el = document.createElement('div'); el.className = 'qb';
     const locked = d.votes > 0 && d.type !== 'text' ? (d.opts || []).length : 0;
-    el.innerHTML = '<div class="qb-h"><span class="qb-n"></span><span class="qb-r"><button type="button" class="btn sm q-mv q-up" aria-label="이 질문을 위로">위로</button><button type="button" class="btn sm q-mv q-dn" aria-label="이 질문을 아래로">아래로</button><button type="button" class="btn sm danger q-del" aria-label="이 질문 지우기">지우기</button></span></div>' +
+    el.innerHTML = '<div class="qb-h"><span class="qb-n"></span><span class="qb-t ph"></span><span class="qb-r"><button type="button" class="btn sm q-fd ph">펼치기</button><button type="button" class="btn sm q-mv q-up" aria-label="이 질문을 위로">위로</button><button type="button" class="btn sm q-mv q-dn" aria-label="이 질문을 아래로">아래로</button><button type="button" class="btn sm danger q-del" aria-label="이 질문 지우기">지우기</button></span></div>' +
       (d.code ? '<p class="hint qb-info" style="margin:0 0 8px">번호 <span class="code">' + esc(d.code) + '</span> · 답 ' + n(d.votes || 0) + '명' + (locked ? ' · 이미 답이 ' + n(d.votes) + '명 있어서 보기를 빼지는 못해요. 글자를 고치거나 더할 수는 있어요.' : '') + '</p>' : '') +
       '<textarea class="q-q" data-k="mq" rows="2" maxlength="200" aria-label="질문"></textarea>' +
       '<div class="q-tw" data-k="mtw"><label class="f">답하는 방식</label><div class="row" role="radiogroup" aria-label="답하는 방식" style="gap:4px 18px"><label class="chk" style="margin:0"><input type="radio" name="mt' + id + '" class="q-t0" data-k="mt0" checked><span>하나 고르기</span></label><label class="chk" style="margin:0"><input type="radio" name="mt' + id + '" class="q-t1" data-k="mt1"><span>적어서 내기 <span class="hint">(같은 답이 모이면 글씨가 커져요)</span></span></label></div></div>' +
@@ -1288,6 +1497,7 @@ function pageHome(){
     const kill = function(){ Qb.splice(Qb.indexOf(b), 1); el.remove(); update(); };
     // 순서 바꾸기: 위로·아래로. 저장하면 결과 화면의 쪽 순서도 이 순서로
     const move = function(d){ const i = Qb.indexOf(b), j = i + d; if (j < 0 || j >= Qb.length) return; Qb[i] = Qb[j]; Qb[j] = b; Qb.forEach(function(x){ $('qs').appendChild(x.el); }); update(); if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); };
+    $q('.q-fd').addEventListener('click', function(){ open1(b); $q('.q-q').focus(); });
     $q('.q-up').addEventListener('click', function(){ move(-1); }); $q('.q-dn').addEventListener('click', function(){ move(1); });
     if (b.votes > 0) armed($q('.q-del'), '답 ' + n(b.votes) + '명도 함께 지워져요', kill); else $q('.q-del').addEventListener('click', kill);
     $('qs').appendChild(el); Qb.push(b); return b;
@@ -1302,6 +1512,7 @@ function pageHome(){
       b.el.querySelectorAll('.q-mv').forEach(function(x){ x.hidden = nq < 2; }); b.el.querySelector('.q-up').disabled = i === 0; b.el.querySelector('.q-dn').disabled = i === nq - 1; b.applyKind(); b.el.querySelector('.q-rvw').hidden = !bl || i === 0;
       b.el.querySelectorAll('[data-k]').forEach(function(x){ if (i === 0) x.id = x.dataset.k; else x.removeAttribute('id'); });
     });
+    if (nq && Qb.every(function(x){ return x.el.classList.contains('fold'); })) open1(Qb[nq - 1]);
     $('qadd').disabled = nq >= 10; $('qcnt').textContent = nq > 1 ? '질문 ' + nq + '개 · 결과 화면에서 쪽을 넘기며 봐요' : '';
     $('tb0').classList.toggle('on', !qk); $('tb1').classList.toggle('on', qk); $('tb0').setAttribute('aria-selected', !qk); $('tb1').setAttribute('aria-selected', qk);
     $('mqzw').hidden = !qk; $('mqs').hidden = !solo; $('mbw').hidden = !bl; $('mres').parentNode.hidden = solo; $('mfw').hidden = nq < 2 || solo;
@@ -1317,25 +1528,31 @@ function pageHome(){
     }
   }
   function maker(){
-    mk.innerHTML = '<div class="row" style="justify-content:space-between; margin-bottom:6px"><h2 style="margin:0" id="mh">설문 만들기</h2><button type="button" class="btn sm" id="lo">로그아웃</button></div>' +
-      '<div class="tabs" role="tablist" aria-label="만들 것 고르기"><button type="button" role="tab" class="tab on" id="tb0" aria-selected="true">설문 만들기</button><button type="button" role="tab" class="tab" id="tb1" aria-selected="false">퀴즈 만들기</button><button type="button" role="tab" class="tab" id="tb2" aria-selected="false">신청 받기</button></div><div id="me"></div>' +
-      '<div id="apw" hidden><label class="f" for="aq">무엇을 신청받나요?</label><input type="text" id="aq" maxlength="100" placeholder="예: 겨울 체육 연수 참가 신청"><label class="f" for="ad">안내 글 <span class="hint" style="font-weight:400">(안 써도 돼요)</span></label><textarea id="ad" rows="4" maxlength="1000" placeholder="때, 곳, 준비물 등을 적어 주세요"></textarea>' +
+    document.body.classList.add('in');
+    mk.innerHTML = '<div class="ph" id="mpick"><h1 class="p-h">무엇을 만들까요?</h1><button type="button" class="mp" data-k2="poll"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 9h22M5 17h14M5 25h18"/></svg><span><b>설문</b>의견을 모아요</span></button><button type="button" class="mp" data-k2="quiz"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="12"/><path d="M12 17.5l3.6 3.5 6.6-7.5"/></svg><span><b>퀴즈</b>정답이 있어요. 골든벨도 돼요</span></button><button type="button" class="mp" data-k2="apply"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M14 9h15M14 17h15M14 25h15M5 9h2M5 17h2M5 25h2"/></svg><span><b>신청 받기</b>선착순과 예비 번호를 매겨요</span></button><p class="hint" style="margin:6px 0 8px; font-weight:700">써 둔 글이 있다면</p><button type="button" class="mp dash" data-k2="paste"><span><b>붙여 넣어 만들기</b></span></button></div>' +
+      '<div class="ph mhd"><button type="button" class="p-back" id="mbk"></button><div class="steps" aria-hidden="true"><span>1 쓰기</span><span>2 방식</span><span>3 보내기</span></div></div>' +
+      '<div class="row pc" style="justify-content:space-between; margin-bottom:6px"><h2 style="margin:0" id="mh">설문 만들기</h2><button type="button" class="btn sm" id="lo">로그아웃</button></div>' +
+      '<div class="tabs pc" role="tablist" aria-label="만들 것 고르기"><button type="button" role="tab" class="tab on" id="tb0" aria-selected="true">설문 만들기</button><button type="button" role="tab" class="tab" id="tb1" aria-selected="false">퀴즈 만들기</button><button type="button" role="tab" class="tab" id="tb2" aria-selected="false">신청 받기</button></div><div id="me" class="s1"></div>' +
+      '<div id="apw" class="s1" hidden><label class="f" for="aq">무엇을 신청받나요?</label><input type="text" id="aq" maxlength="100" placeholder="예: 겨울 체육 연수 참가 신청"><label class="f" for="ad">안내 글 <span class="hint" style="font-weight:400">(안 써도 돼요)</span></label><textarea id="ad" rows="4" maxlength="1000" placeholder="때, 곳, 준비물 등을 적어 주세요"></textarea>' +
       '<div class="ap-two"><div><label class="f" for="acap">정원 <span class="hint" style="font-weight:400">(1~200명)</span></label><input type="number" id="acap" min="1" max="200" value="30" inputmode="numeric"></div><div><label class="f" for="awl">예비 <span class="hint" style="font-weight:400">(0~100명)</span></label><input type="number" id="awl" min="0" max="100" value="10" inputmode="numeric"></div></div>' +
       '<p class="hint" style="margin:8px 0 0">신청한 순서대로 정원까지 확정, 그 뒤는 예비 번호를 받아요. 확정된 사람이 빠지면 예비가 차례로 올라와요.</p>' +
       '<label class="f" for="atel">전화번호</label><select id="atel" style="max-width:100%"><option value="wait">예비로 신청하는 사람만 받기</option><option value="no">받지 않기</option><option value="all">모두 받기</option></select><p class="hint" id="atelh" style="margin:8px 0 0"></p><p class="hint" style="margin:8px 0 0">소속, 직위, 이름은 늘 받아요. 신청한 정보는 만든 사람만 볼 수 있어요.</p></div>' +
-      '<div class="row" id="qprow" style="margin:12px 0 0"><button type="button" class="btn sm" id="qpaste" aria-expanded="false">붙여 넣어 만들기</button><span class="hint">적어 둔 질문을 한꺼번에 넣어요</span></div>' +
-      '<div id="qpw" class="qb" hidden><label class="f" for="qpt" style="margin-top:0">질문과 보기를 붙여 넣어 주세요</label><textarea id="qpt" rows="8" placeholder="여기에 붙여 넣어 주세요"></textarea>' +
+      '<div class="row s1" id="qprow" style="margin:12px 0 0"><button type="button" class="btn sm" id="qpaste" aria-expanded="false">붙여 넣어 만들기</button><span class="hint">적어 둔 질문을 한꺼번에 넣어요</span></div>' +
+      '<div id="qpw" class="qb s1" hidden><label class="f" for="qpt" style="margin-top:0">질문과 보기를 붙여 넣어 주세요</label><textarea id="qpt" rows="8" placeholder="여기에 붙여 넣어 주세요"></textarea>' +
       '<div class="qp-ex"><div><b class="qp-h">설문 예시</b><pre>1. 좋아하는 운동은?\n- 축구\n- 피구\n\n2. 좋은 점을 모두 (여러 개)\n- 쉬워요\n- 빨라요\n\n3. 바라는 점 (적어서 내기)</pre><button type="button" class="btn sm" data-ex="0">이 예시 넣기</button></div><div><b class="qp-h">퀴즈 예시</b><pre>1. 줄넘기는 유산소 운동이다 (OX)\n정답: O\n\n2. 준비 운동을 하는 까닭은?\n- 땀을 내려고\n- 다치지 않으려고 (정답)</pre><button type="button" class="btn sm" data-ex="1">이 예시 넣기</button></div></div>' +
-      '<div class="row" style="margin-top:10px"><button type="button" class="btn main sm" id="qpgo">질문 만들기</button><button type="button" class="btn sm" id="qpx">그만두기</button></div><div id="qpm"></div></div><div id="qs"></div>' +
-      '<button type="button" class="qadd" id="qadd"><span class="qadd-i" aria-hidden="true"></span><span>질문 더하기</span></button><p class="hint" id="qcnt" style="margin:8px 0 0; text-align:center"></p>' +
-      '<div id="mfw" hidden><label class="f" for="mfl">다음 질문으로 넘어가는 방식</label><select id="mfl" style="max-width:100%"><option value="self">답을 내면 스스로 다음 질문으로</option><option value="with">선생님이 쪽을 넘기면 그 QR을 다시 찍기</option></select><p class="hint" style="margin:8px 0 0">선생님과 함께로 하면 뒤 질문은 닫혀 있다가, 결과 화면에서 그 쪽으로 넘길 때 열려요. 앞 질문은 계속 열려 있어요.</p></div>' +
-      '<div id="mqzw"><label class="f" for="mqz">푸는 방식</label><select id="mqz" style="max-width:100%"><option value="">함께 풀기 (번호 없이 · 선생님이 정답을 보여 줘요)</option><option value="solo">혼자 풀기 (번호로 들어와 끝까지 풀고, 맞은 개수를 각자 확인)</option><option value="bell">골든벨 (번호로 들어와 선생님과 한 문제씩, 틀리면 탈락)</option></select></div>' +
-      '<div id="mbw" hidden><label class="f" for="mns">큰 화면에 보여 줄 것</label><select id="mns" style="max-width:100%"><option value="1">살아남은 번호 보여 주기</option><option value="0">남은 사람 수만 보여 주기</option></select><p class="hint" style="margin:8px 0 0">정답을 보이면 틀린 친구는 탈락하고, 쪽을 넘기면 아이들 화면도 다음 문제로 스스로 넘어가요. 둘째 문제부터는 부활 문제로 정할 수 있어요.</p></div>' +
-      '<div id="mqs" hidden><label class="f" for="msn">학생 수 <span class="hint" style="font-weight:400">(1~40)</span></label><input type="number" id="msn" min="1" max="40" value="30" inputmode="numeric" style="max-width:120px"><p class="hint" style="margin:8px 0 0">이름 대신 번호를 골라 들어와요. 질문에 학교·학년·반 이름은 적지 않는 것이 좋아요. 번호와 결과는 결과 화면의 퀴즈 처음부터로 지울 수 있어요.</p></div>' +
-      '<label class="chk"><input type="checkbox" id="mres" checked><span>답을 낸 사람에게 결과 보여 주기</span></label>' +
-      '<label class="f" for="ml"><span id="mlt">끝나고 보여 줄 주소</span> <span class="hint" style="font-weight:400">(안 써도 돼요)</span></label><input type="text" id="ml" inputmode="url" autocapitalize="none" placeholder="https://"><input type="text" id="mll" maxlength="30" placeholder="단추에 쓸 말 (예: 자료 보러 가기)" style="margin-top:8px">' +
-      '<div id="mm"></div><div class="row" style="margin-top:14px"><button type="button" class="btn main" id="mc">설문 만들기</button><button type="button" class="btn" id="mx" hidden>그만두기</button></div>';
-    $('myc').innerHTML = '<h2>내가 만든 설문</h2><div id="my"><p class="hint">불러오는 중…</p></div>'; $('myc').hidden = false;
+      '<div class="row" style="margin-top:10px"><button type="button" class="btn main sm" id="qpgo">질문 만들기</button><button type="button" class="btn sm" id="qpx">그만두기</button></div><div id="qpm"></div></div><div id="qs" class="s1"></div>' +
+      '<button type="button" class="qadd s1" id="qadd"><span class="qadd-i" aria-hidden="true"></span><span>질문 더하기</span></button><p class="hint s1" id="qcnt" style="margin:8px 0 0; text-align:center"></p>' +
+      '<div id="mfw" class="s2" hidden><label class="f" for="mfl">다음 질문으로 넘어가는 방식</label><select id="mfl" style="max-width:100%"><option value="self">답을 내면 스스로 다음 질문으로</option><option value="with">선생님이 쪽을 넘기면 그 QR을 다시 찍기</option></select><p class="hint" style="margin:8px 0 0">선생님과 함께로 하면 뒤 질문은 닫혀 있다가, 결과 화면에서 그 쪽으로 넘길 때 열려요. 앞 질문은 계속 열려 있어요.</p></div>' +
+      '<div id="mqzw" class="s1"><label class="f" for="mqz">푸는 방식</label><select id="mqz" style="max-width:100%"><option value="">함께 풀기 (번호 없이 · 선생님이 정답을 보여 줘요)</option><option value="solo">혼자 풀기 (번호로 들어와 끝까지 풀고, 맞은 개수를 각자 확인)</option><option value="bell">골든벨 (번호로 들어와 선생님과 한 문제씩, 틀리면 탈락)</option></select></div>' +
+      '<div id="mbw" class="s2" hidden><label class="f" for="mns">큰 화면에 보여 줄 것</label><select id="mns" style="max-width:100%"><option value="1">살아남은 번호 보여 주기</option><option value="0">남은 사람 수만 보여 주기</option></select><p class="hint" style="margin:8px 0 0">정답을 보이면 틀린 친구는 탈락하고, 쪽을 넘기면 아이들 화면도 다음 문제로 스스로 넘어가요. 둘째 문제부터는 부활 문제로 정할 수 있어요.</p></div>' +
+      '<div id="mqs" class="s2" hidden><label class="f" for="msn">학생 수 <span class="hint" style="font-weight:400">(1~40)</span></label><input type="number" id="msn" min="1" max="40" value="30" inputmode="numeric" style="max-width:120px"><p class="hint" style="margin:8px 0 0">이름 대신 번호를 골라 들어와요. 질문에 학교·학년·반 이름은 적지 않는 것이 좋아요. 번호와 결과는 결과 화면의 퀴즈 처음부터로 지울 수 있어요.</p></div>' +
+      '<label class="chk s2"><input type="checkbox" id="mres" checked><span>답을 낸 사람에게 결과 보여 주기</span></label>' +
+      '<label class="f s2" for="ml"><span id="mlt">끝나고 보여 줄 주소</span> <span class="hint" style="font-weight:400">(안 써도 돼요)</span></label><input type="text" id="ml" class="s2" inputmode="url" autocapitalize="none" placeholder="https://"><input type="text" id="mll" class="s2" maxlength="30" placeholder="단추에 쓸 말 (예: 자료 보러 가기)" style="margin-top:8px">' +
+      '<div id="mm"></div><div class="row pc" style="margin-top:14px"><button type="button" class="btn main" id="mc">설문 만들기</button><button type="button" class="btn" id="mx" hidden>그만두기</button></div>';
+    $('myc').innerHTML = '<h2 class="pc">내가 만든 설문</h2><h1 class="p-h ph">내 설문</h1><div class="ph card p-sum"><div><b id="ps1">0</b><span>지금 받는 중</span></div><div><b id="ps2">0</b><span>만든 설문 · 퀴즈</span></div></div><div class="ph p-chips" id="pfl"><button type="button" class="tab on" data-f="all">전체</button><button type="button" class="tab" data-f="poll">설문</button><button type="button" class="tab" data-f="quiz">퀴즈</button></div><p class="ph empty" id="pnone" hidden>여기에 보여 줄 설문이 없어요.</p><div id="my"><p class="hint">불러오는 중…</p></div>'; $('myc').hidden = false;
+    $('pfl').querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){ flt = b.dataset.f; filter(); }); });
+    $('mbk').addEventListener('click', goBack);
+    $('mpick').querySelectorAll('[data-k2]').forEach(function(b){ b.addEventListener('click', function(){ const k = b.dataset.k2; kind = k === 'paste' ? 'poll' : k; update(); $('mm').innerHTML = ''; setStep(1); window.scrollTo(0, 0); if (k === 'paste' && $('qpw').hidden) $('qpaste').click(); }); });
     form = {
       kind: function(){ return kind; },
       reset: function(){
@@ -1350,13 +1567,13 @@ function pageHome(){
         const m0 = by[codes[0]].meta, es = { codes: codes.slice(), by: by }; eset = es; kind = qzOf(m0) ? 'quiz' : 'poll';
         if (isApply(m0)) {
           kind = 'apply'; addQ(); $('aq').value = m0.q; $('ad').value = m0.desc || ''; $('acap').value = String(m0.cap); $('awl').value = String(m0.wl || 0); $('atel').value = m0.tel || 'no'; $('ml').value = m0.link || ''; $('mll').value = m0.linkLabel || '';
-          $('me').innerHTML = '<p class="msg">번호 <span class="code">' + esc(codes[0]) + '</span> 신청 받기를 고치는 중이에요.</p>'; $('mm').innerHTML = ''; update(); dirty = false;
+          $('me').innerHTML = '<p class="msg">번호 <span class="code">' + esc(codes[0]) + '</span> 신청 받기를 고치는 중이에요.</p>'; $('mm').innerHTML = ''; update(); dirty = false; step = 1; setTab('make');
           if (mk.scrollIntoView) mk.scrollIntoView({ block: 'start' }); $('aq').focus(); return;
         }
         codes.forEach(function(c){ const v = by[c], m = v.meta, tx = isText(m); addQ({ code: c, q: m.q, type: tx ? 'text' : 'pick', opts: optsOf(m), ask: !!m.ask, max: maxOf(m), mod: !!m.mod, rv: !!m.rv, multi: !!m.multi, skip: !!m.skip, mlx: m.multi && !tx ? Number(m.max) || 0 : 0, votes: (tx ? tallyText(m, v.votes) : tally(m, v.votes)).total, base: m }); });
         $('mfl').value = m0.flow === 'with' ? 'with' : 'self'; $('mqz').value = qzOf(m0); $('mns').value = qzOf(m0) === 'bell' && !m0.nshow ? '0' : '1'; $('msn').value = String(seatsOf(m0)); $('mres').checked = !!m0.res; $('ml').value = m0.link || ''; $('mll').value = m0.linkLabel || '';
         $('me').innerHTML = '<p class="msg">번호 <span class="code">' + esc(codes[0]) + '</span> ' + (codes.length > 1 ? '묶음(질문 ' + codes.length + '개)을' : '설문을') + ' 고치는 중이에요.</p>'; $('mm').innerHTML = '';
-        update();
+        update(); open1(Qb[0]); step = 1; setTab('make');
         // 정답은 만든 사람만 읽는 칸에 있음 — 불러와서 채우고, 하나라도 있으면 퀴즈 갈래로
         Promise.all(codes.map(function(c){ return isText(by[c].meta) ? null : db.ref('keys/' + c).once('value').then(function(k){ return k.val(); }).catch(function(){ return null; }); })).then(function(ks){
           if (eset !== es) return; const has = ks.some(function(v){ return v && typeof v.a === 'number'; });
@@ -1392,17 +1609,17 @@ function pageHome(){
       });
       if (!Qb.length) addQ();
       update(); $('qpt').value = ''; dirty = true;
-      qpOpen(false);
+      qpOpen(false); open1(Qb[0]);
       $('mm').innerHTML = '<p class="msg">질문 ' + added + '개를 채웠어요.' + (hasAns ? ' 정답이 있어 퀴즈로 만들어요.' : '') + (skip.length ? ' ' + skip.length + '개는 넣지 못했어요(' + (qk ? '퀴즈에는 적어서 내기가 없거나 ' : '') + '질문은 10개까지).' : '') + (r.cut ? ' 보기가 6개를 넘는 질문은 6개까지만 넣었어요.' : '') + ' 확인한 뒤 저장해 주세요.</p>';
       if (Qb[0] && Qb[0].el.scrollIntoView) Qb[0].el.scrollIntoView({ block: 'start' });
     });
-    $('qadd').addEventListener('click', function(){ if (Qb.length >= 10) return; const b = addQ(); update(); b.el.querySelector('.q-q').focus(); });
+    $('qadd').addEventListener('click', function(){ if (Qb.length >= 10) return; const b = addQ(); update(); open1(b); b.el.querySelector('.q-q').focus(); });
     $('mqz').addEventListener('change', update);
     $('mx').addEventListener('click', function(){ if (!okToLeave()) return; form.reset(); $('mm').innerHTML = ''; });
     $('lo').addEventListener('click', function(){ if (okToLeave()) { dirty = false; fb.auth().signOut(); } });
     mk.addEventListener('input', function(){ dirty = true; }); mk.addEventListener('change', function(){ dirty = true; });
     $('mc').addEventListener('click', function(){ if (kind === 'apply') createApply(); else create(); });
-    form.reset(); list();
+    form.reset(); setTab(isPh() && history.state && history.state.t || 'mine', 'pop'); list();
   }
   // 선생님과 함께: 둘째 질문부터는 닫아 두고(대기) 결과 화면에서 그 쪽으로 넘길 때 열림. 이미 답이 있는 질문은 그대로 둠
   // 스스로: 대기 중이던 질문을 모두 엶
@@ -1417,7 +1634,7 @@ function pageHome(){
   }
   const wipe = function(c){ return db.ref('keys/' + c).remove().catch(function(){}).then(function(){ return db.ref('polls/' + c + '/votes').remove(); }).then(function(){ return db.ref('polls/' + c + '/meta').remove(); }).then(function(){ return db.ref('users/' + user.uid + '/polls/' + c).remove(); }); };
   function create(){
-    const bad = function(t){ $('mm').innerHTML = '<p class="msg bad">' + t + '</p>'; }, qk = kind === 'quiz', nq = Qb.length, pre = function(i){ return nq > 1 ? '질문 ' + (i + 1) + ': ' : ''; }, items = [];
+    const bad = function(t){ $('mm').innerHTML = '<p class="msg bad">' + t + '</p>'; if (isPh()) { if (/^(질문|보기|정답|이미|무엇|정원|예비)/.test(t)) setStep(1); $('mm').scrollIntoView({ block: 'center' }); } }, qk = kind === 'quiz', nq = Qb.length, pre = function(i){ return nq > 1 ? '질문 ' + (i + 1) + ': ' : ''; }, items = [];
     for (let i = 0; i < nq; i++) {
       const b = Qb[i], g = b.get(), it = { b: b, q: g.q.slice(0, 200), text: g.text, ans: -1 };
       if (!g.q) return bad(pre(i) + '질문을 적어 주세요.');
@@ -1470,13 +1687,13 @@ function pageHome(){
       .then(function(){
         $('mc').disabled = false; form.reset();
         $('mm').innerHTML = '<p class="msg">' + (ed ? '고쳤어요. 열려 있는 결과 화면에도 바로 바뀌어요.' : '만들었어요.' + (codes.length > 1 ? ' 질문 ' + codes.length + '개가 한 묶음이에요.' : '') + ' 결과 화면을 열어 QR을 보여 주세요.') + '</p>';
-        list(codes[0]);
+        list(codes[0], !ed);
       })
       .catch(function(e){ $('mc').disabled = false; bad((ed ? '고치지 못했어요. (' : '만들지 못했어요. (') + esc(e && e.message || e) + ')'); });
   }
   // 신청 받기 저장: 설문 번호를 받고, 받을 자리(정원+예비)를 열어 둠. 자리 수는 규칙이 지켜서 몰려도 넘치지 않음
   function createApply(){
-    const bad = function(t){ $('mm').innerHTML = '<p class="msg bad">' + t + '</p>'; }, q = $('aq').value.trim(), desc = $('ad').value.trim(), cap = Math.round(Number($('acap').value)), wl = Math.round(Number($('awl').value)), link = $('ml').value.trim(), label = $('mll').value.trim(), ed = eset, now = Date.now();
+    const bad = function(t){ $('mm').innerHTML = '<p class="msg bad">' + t + '</p>'; if (isPh()) { if (/^(질문|보기|정답|이미|무엇|정원|예비)/.test(t)) setStep(1); $('mm').scrollIntoView({ block: 'center' }); } }, q = $('aq').value.trim(), desc = $('ad').value.trim(), cap = Math.round(Number($('acap').value)), wl = Math.round(Number($('awl').value)), link = $('ml').value.trim(), label = $('mll').value.trim(), ed = eset, now = Date.now();
     if (!q) return bad('무엇을 신청받는지 적어 주세요.');
     if (!(cap >= 1 && cap <= 200)) return bad('정원은 1명에서 200명까지 정할 수 있어요.'); if (!(wl >= 0 && wl <= 100)) return bad('예비는 0명에서 100명까지 정할 수 있어요.');
     if (link && !/^https:\/\/\S+$/.test(link)) return bad('주소는 https:// 로 시작해야 해요.');
@@ -1493,23 +1710,26 @@ function pageHome(){
       return db.ref('polls/' + c + '/meta').set(m).then(function(){ return slots(c, Math.max(0, st.total - st.cap - st.wl)); }).then(function(){ return c; });
     }) : mint(4).then(function(c){ return slots(c, 0).then(function(){ return c; }); })).then(function(c){
       $('mc').disabled = false; form.reset();
-      $('mm').innerHTML = '<p class="msg">' + (ed ? '고쳤어요.' : '신청을 받기 시작했어요. 신청 주소를 복사해 보내거나 QR을 보여 주세요.') + '</p>'; list(c);
+      $('mm').innerHTML = '<p class="msg">' + (ed ? '고쳤어요.' : '신청을 받기 시작했어요. 신청 주소를 복사해 보내거나 QR을 보여 주세요.') + '</p>'; list(c, !ed);
     }).catch(function(e){ $('mc').disabled = false; bad((ed ? '고치지 못했어요. (' : '만들지 못했어요. (') + esc(e && e.message || e) + ')'); });
   }
+  // 신청 받기에서 연락할 사람 수: 예비로 신청했는데 확정으로 올라왔고 아직 연락 마침이 아닌 사람
+  function callOf(c, v){ return Promise.all(apState(v.meta, v.ap).rows.filter(function(r){ return !r.x && r.w && r.ok; }).map(function(r){ return db.ref('ainfo/' + c + '/' + r.key).once('value').then(function(s){ const i = s.val(); return i && !i.done ? 1 : 0; }, function(){ return 0; }); })).then(function(a){ return a.reduce(function(x, y){ return x + y; }, 0); }); }
   // 내가 만든 설문: 묶음은 카드 하나로 보여 줌
-  function list(fresh){
-    const my = $('my'); if (!my) return;
+  // made: 방금 새로 만듦(휴대폰에서는 QR 화면으로). fresh 만 있으면 고친 것(내 설문으로)
+  function list(fresh, made){
+    const my = $('my'); if (!my) return; listAt = Date.now();
     db.ref('users/' + user.uid + '/polls').once('value').then(function(s){
       const codes = Object.keys(s.val() || {}).filter(function(c){ return CODE_RE.test(c); }).sort(function(a, b){ return (s.val()[b] || 0) - (s.val()[a] || 0); });
-      if (!codes.length) { myCount = 0; my.innerHTML = '<p class="empty">아직 만든 설문이 없어요.</p>'; return; }
-      return Promise.all(codes.map(function(c){ return db.ref('polls/' + c).once('value').then(function(p){ const v = p.val(); return v && isApply(v.meta) ? db.ref('apply/' + c).once('value').then(function(a){ v.ap = a.val(); return { code: c, v: v }; }) : { code: c, v: v }; }); })).then(function(rows){
+      if (!codes.length) { myCount = 0; G = []; B = {}; my.innerHTML = '<p class="empty">아직 만든 설문이 없어요.</p>'; filter(); if (tab === 'apply') drawApTab(); if (tab === 'res') drawResTab(); return; }
+      return Promise.all(codes.map(function(c){ return db.ref('polls/' + c).once('value').then(function(p){ const v = p.val(); return v && isApply(v.meta) ? db.ref('apply/' + c).once('value').then(function(a){ v.ap = a.val(); return callOf(c, v); }).then(function(k){ v.call = k; return { code: c, v: v }; }) : v && v.meta && !isText(v.meta) && !qzOf(v.meta) ? db.ref('keys/' + c).once('value').then(function(k){ v.key = k.exists(); }, function(){}).then(function(){ return { code: c, v: v }; }) : { code: c, v: v }; }); })).then(function(rows){
         const ok = rows.filter(function(r){ return r.v && r.v.meta; }), by = {}, seen = {}, groups = [];
         myCount = ok.length; ok.forEach(function(r){ by[r.code] = r.v; });
         ok.forEach(function(r){
           if (seen[r.code]) return; let sb = sibOf(r.v.meta).filter(function(c){ return by[c]; }); if (sb.indexOf(r.code) < 0) sb = [r.code];
-          sb.forEach(function(c){ seen[c] = 1; }); groups.push({ codes: sb, at: Math.max.apply(null, sb.map(function(c){ return by[c].meta.at || 0; })) });
+          sb.forEach(function(c){ seen[c] = 1; }); groups.push({ codes: sb, at: Math.max.apply(null, sb.map(function(c){ return by[c].meta.at || 0; })), quiz: sb.some(function(c){ return by[c].key || qzOf(by[c].meta); }), call: by[sb[0]].call || 0 });
         });
-        groups.sort(function(a, b){ return b.at - a.at; });
+        groups.sort(function(a, b){ return b.at - a.at; }); G = groups; B = by;
         const tot = function(c){ const v = by[c]; return (isText(v.meta) ? tallyText(v.meta, v.votes) : tally(v.meta, v.votes)).total; };
         my.innerHTML = groups.map(function(g, gi){
           if (isApply(by[g.codes[0]].meta)) {
@@ -1518,17 +1738,23 @@ function pageHome(){
               '<div class="row"><a class="btn main sm" data-act="list" href="' + esc(listUrl(c)) + '" target="_blank" rel="noopener">신청자 명단</a><button type="button" class="btn sm" data-act="copy">신청 주소 복사</button><a class="btn sm" href="' + esc(boardUrl(c)) + '" target="_blank" rel="noopener">QR 띄우기</a><button type="button" class="btn sm" data-act="edit">고치기</button><button type="button" class="btn sm" data-act="open">' + (op ? '마감하기' : '다시 받기') + '</button><button type="button" class="btn sm danger" data-act="del">지우기</button></div></div>';
           }
           const c0 = g.codes[0], m = by[c0].meta, nq = g.codes.length, anyOpen = g.codes.some(function(c){ return by[c].meta.open !== false; }), most = Math.max.apply(null, g.codes.map(tot));
-          return '<div class="poll" data-code="' + c0 + '" data-g="' + gi + '"' + (g.codes.indexOf(fresh) >= 0 ? ' style="border-color:var(--brand)"' : '') + '><h3>' + esc(m.q) + (nq > 1 ? ' <span class="hint" style="font-weight:600">외 ' + (nq - 1) + '개</span>' : '') + '</h3><p class="hint" style="margin:0 0 10px"><span class="tag' + (anyOpen ? '' : ' off') + '">' + (anyOpen ? '받는 중' : '마감') + '</span> 번호 <span class="code">' + c0 + '</span> · 답 ' + n(most) + '명' + (nq === 1 && isText(m) ? ' · 적어서 내기' : '') + (qzOf(m) === 'solo' ? ' · 퀴즈(혼자 풀기)' : qzOf(m) === 'bell' ? ' · 골든벨' : '') + (nq > 1 ? ' · <b>질문 ' + nq + '개</b>' : '') + '</p>' +
+          return '<div class="poll" data-code="' + c0 + '" data-g="' + gi + '"' + (g.codes.indexOf(fresh) >= 0 ? ' style="border-color:var(--brand)"' : '') + '><div class="hd"><h3>' + esc(m.q) + (nq > 1 ? ' <span class="hint" style="font-weight:600">외 ' + (nq - 1) + '개</span>' : '') + '</h3><p class="hint" style="margin:0 0 10px"><span class="tag' + (anyOpen ? '' : ' off') + '">' + (anyOpen ? '받는 중' : '마감') + '</span> <span class="pc">번호 <span class="code">' + c0 + '</span> · 답 ' + n(most) + '명</span>' + (nq === 1 && isText(m) ? ' · 적어서 내기' : '') + (qzOf(m) === 'solo' ? ' · 퀴즈(혼자 풀기)' : qzOf(m) === 'bell' ? ' · 골든벨' : '') + (nq > 1 ? ' · <b>질문 ' + nq + '개</b>' : '') + '</p><button type="button" class="ph go" data-act="go" aria-label="' + esc(m.q) + ' 결과 보기, ' + n(most) + '명"><b>' + n(most) + '</b>명</button></div>' +
             (nq > 1 ? '<ol class="qlist">' + g.codes.map(function(c){ const x = by[c].meta; return '<li>' + esc(x.q) + ' <span class="hint">' + (qzOf(x) === 'bell' && x.rv ? '· 부활 문제 ' : '') + '· 답 ' + n(tot(c)) + '명' + (x.open === false ? (x.wait ? ' · 대기' : ' · 마감') : '') + '</span></li>'; }).join('') + '</ol>' : '') +
-            '<div class="row"><a class="btn main sm" href="' + esc(boardUrl(c0)) + '" target="_blank" rel="noopener">결과 화면 열기</a><button type="button" class="btn sm" data-act="copy">참여 주소 복사</button><button type="button" class="btn sm" data-act="edit">고치기</button><button type="button" class="btn sm" data-act="open">' + (anyOpen ? '마감하기' : '다시 받기') + '</button><a class="btn sm" data-act="rep" href="' + esc(reportUrl(c0)) + '" target="_blank" rel="noopener">결과지</a><button type="button" class="btn sm" data-act="csv">답 내려받기</button><button type="button" class="btn sm danger" data-act="del">지우기</button></div></div>';
+            '<div class="row"><button type="button" class="btn main sm ph" data-act="send">QR 보내기</button><a class="btn main sm pc" href="' + esc(boardUrl(c0)) + '" target="_blank" rel="noopener">결과 화면 열기</a><button type="button" class="btn sm pc" data-act="copy">참여 주소 복사</button><button type="button" class="btn sm" data-act="edit">고치기</button><button type="button" class="btn ph p-more" aria-label="더 보기"><i></i></button><span class="acts"><span class="ph p-at">' + esc(m.q) + '</span><button type="button" class="btn sm" data-act="open">' + (anyOpen ? '마감하기' : '다시 받기') + '</button><a class="btn sm" data-act="rep" href="' + esc(reportUrl(c0)) + '" target="_blank" rel="noopener">결과지</a><button type="button" class="btn sm" data-act="csv">답 내려받기</button><button type="button" class="btn sm danger" data-act="del">지우기</button><button type="button" class="btn ph p-x">닫기</button></span></div></div>';
         }).join('') || '<p class="empty">아직 만든 설문이 없어요.</p>';
+        filter();
+        if (fresh && tab === 'make' && isPh()) { step = 0; if (made) { sent = { code: fresh, made: true }; setTab('send'); } else setTab(isApply(by[fresh].meta) ? 'apply' : 'mine'); $('mm').innerHTML = ''; }
+        else if (tab === 'apply') drawApTab(); else if (tab === 'res' && !resRef) drawResTab();
         my.querySelectorAll('.poll').forEach(function(el){
+          const go = function(a, f){ const b = el.querySelector(a); if (b) b.addEventListener('click', f); }, A = el.querySelector('.acts');
+          go('[data-act=go]', function(){ goRes(el.dataset.code, false); }); go('[data-act=send]', function(){ sent = { code: el.dataset.code }; setTab('send'); });
+          go('.p-more', function(){ A.classList.add('on'); $('scrim').hidden = false; }); go('.p-x', closeActs); if (A) A.addEventListener('click', function(e){ if (e.target.closest('[data-act=rep], [data-act=csv]')) closeActs(); });
           const g = groups[Number(el.dataset.g)], code = g.codes[0], anyOpen = g.codes.some(function(c){ return by[c].meta.open !== false; });
           el.querySelector('[data-act=copy]').addEventListener('click', function(e){ const b = e.currentTarget, was = isApply(by[code].meta) ? '신청 주소 복사' : '참여 주소 복사', ok2 = function(){ b.textContent = '복사했어요'; setTimeout(function(){ b.textContent = was; }, 1500); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(joinUrl(code)).then(ok2, function(){ prompt('참여 주소', joinUrl(code)); }); else prompt('참여 주소', joinUrl(code)); });
           el.querySelector('[data-act=edit]').addEventListener('click', function(){ if (okToLeave()) form.fill(g.codes, by); });
           // 마감: 열려 있는 질문을 모두 닫음. 다시 받기: 대기 중인 질문만 빼고 엶
           el.querySelector('[data-act=open]').addEventListener('click', function(){
-            Promise.all(g.codes.filter(function(c){ const x = by[c].meta; return anyOpen ? x.open !== false : !x.wait; }).map(function(c){ return db.ref('polls/' + c + '/meta/open').set(!anyOpen); })).then(function(){ list(); });
+            Promise.all(g.codes.filter(function(c){ const x = by[c].meta; return anyOpen ? x.open !== false : !x.wait; }).map(function(c){ return db.ref('polls/' + c + '/meta/open').set(!anyOpen); })).then(function(){ closeActs(); list(); });
           });
           if (el.querySelector('[data-act=csv]')) el.querySelector('[data-act=csv]').addEventListener('click', function(){
             // 누른 때의 답을 새로 읽어서 내려받음. 묶음이면 질문마다 한 덩어리씩 이어서 한 파일로
@@ -1543,7 +1769,7 @@ function pageHome(){
             // 신청 받기는 신청 정보부터 지움 — 설문이 먼저 사라지면 정보를 지울 사람이 없어지므로, 못 지우면 거기서 멈춤
             (isApply(by[code].meta) ? db.ref('ainfo/' + code).remove().then(function(){ return db.ref('apply/' + code).remove(); }).then(function(){ return wipe(code); }) : Promise.all([db.ref('seats/' + code).remove().catch(function(){}), db.ref('skeys/' + code).remove().catch(function(){}), db.ref('scores/' + code).remove().catch(function(){})])
               .then(function(){ return g.codes.reduce(function(p, c){ return p.then(function(){ return wipe(c); }); }, Promise.resolve()); }))
-              .then(function(){ if (eset && eset.codes.some(function(c){ return g.codes.indexOf(c) >= 0; })) { form.reset(); $('mm').innerHTML = ''; } list(); })
+              .then(function(){ if (eset && eset.codes.some(function(c){ return g.codes.indexOf(c) >= 0; })) { form.reset(); $('mm').innerHTML = ''; } closeActs(); list(); })
               .catch(function(e){ $('mm').innerHTML = '<p class="msg bad">지우지 못했어요. (' + esc(e && e.message || e) + ')</p>'; });
           });
         });
